@@ -12,7 +12,7 @@
 | Question | Majority or common view | Stricter view | App rule |
 |---|---|---|---|
 | Man looking at a woman: body and hair | [All of her except face and hands](https://islamqa.org/hanafi/darululoomtt/149138/the-awrah-of-a-woman-according-to-the-four-schools-of-thought/) is awrah. Hanafis also except the feet | Face and hands are covered too: [Hanbali and a Shafi'i view](https://www.islamweb.net/en/fatwa/81554) | Regular blurs all but face and hands. Feet blurred |
-| Man looking at her face | [Allowed without desire](https://islamqa.org/hanafi/seekersguidance-hanafi/224469/is-it-permissible-to-look-at-the-face-of-a-beautiful-woman-without-desire/) and, some add, without adornment | [Not allowed intentionally, even without desire](https://www.islamweb.net/en/fatwa/90590/talking-to-women-without-lowering-the-gaze), except for a need | Face stays visible. **Proposed: an optional "blur faces too" switch** |
+| Man looking at her face | [Allowed without desire](https://islamqa.org/hanafi/seekersguidance-hanafi/224469/is-it-permissible-to-look-at-the-face-of-a-beautiful-woman-without-desire/) and, some add, without adornment | [Not allowed intentionally, even without desire](https://www.islamweb.net/en/fatwa/90590/talking-to-women-without-lowering-the-gaze), except for a need | **Decided: the face is never blurred**, and there is no switch |
 | Her shape through clothes | Tight clothes that outline the awrah are [sinful to wear](https://seekersguidance.org/answers/general-counsel/tight-or-revealing-clothing-on-men-and-women/) | [Deliberately looking at her shape](https://seekersguidance.org/answers/hanafi-fiqh/is-looking-at-a-womans-body-shape-through-clothing-permissible/) is not allowed, even under a jilbab (Hanafi answer) | Regular blurs tight clothes. Strict blurs the body whatever the clothes |
 | Non-Muslim women | [Same limits](https://www.islamweb.net/en/fatwa/92514/looking-at-the-sexual-parts-of-non-muslim-women) as for Muslim women | Same | No difference |
 | Man looking at a man | [Navel to knee](https://islamqa.info/en/answers/171584); navel and knee themselves not included | Knee, or both, included | Regular excludes them, Strict includes them |
@@ -31,12 +31,12 @@ Looking for a real need, such as [a marriage proposal](https://islamqa.info/en/a
 - **Who the person is**: wife, mother, sister or stranger.
 - **Intention**, or whether there is a need.
 
-## Two things to settle about Strict
+## Two things to know about Strict
 1. Scholars with the strictest view for men include the **face**. "Only the face visible" is therefore a precaution between the two views, not the strictest opinion.
 2. No source was found that allows the face but not the hands. Blurring hands is an extra precaution, so the app should not present it as a ruling.
 
 ## Questions to send to a scholar
-1. Are these two levels acceptable, and is "Strict" a fair name while the face stays visible?
+1. Are these two levels acceptable, and is it acceptable that the app never blurs a face, given the stricter view?
 2. Do the rules for looking apply fully to photos, video and AI-made images?
 3. Should a man's thigh be blurred by default, given the difference of opinion?
 4. Is covering the whole app after a brief glance enough, given the sudden-glance hadith?

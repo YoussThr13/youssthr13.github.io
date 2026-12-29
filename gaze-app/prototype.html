@@ -39,7 +39,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6
 .post{border-bottom:8px solid #e9eeee}.post p{margin:0;padding:9px 16px 13px;font-size:14px}.post b{display:block;padding:10px 16px 8px;font-size:14px}
 .pic{display:block;width:100%;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pic>svg{display:block;width:100%}
-.scan>svg{filter:blur(22px)}
+.scan{background:#dfe9e9}.scan>svg{visibility:hidden}
 .tag{position:absolute;left:10px;bottom:10px;background:#0d2a2ed9;color:#fff;border-radius:8px;padding:4px 9px;font-size:13px;overflow:hidden}
 .hold .tag::after{content:"";position:absolute;left:0;bottom:0;height:4px;background:#ff8b78;width:100%;animation:f 3s linear}
 @keyframes f{from{width:0}}
@@ -129,14 +129,14 @@ let timers=[],io,seen=new Map();
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 const clear=()=>{timers.forEach(clearTimeout);timers=[];if(io)io.disconnect();seen.clear()};
 const post=(f,i,web)=>{const n=f.bad?1:hide(people[f.p]).length;
- const blur=web&&S.on==='yes',body=f.bad?`<div class="never pic" data-i="${i}">${blur?'Always blurred<br>This cannot be revealed':'An explicit image would be here.<br>It is not drawn in this demo.'}</div>`
+ const blur=web&&S.on==='yes',body=f.bad?`<div class="never pic" data-i="${i}">${blur?'Picture removed<br>This cannot be revealed':'An explicit image would be here.<br>It is not drawn in this demo.'}</div>`
  :blur&&n?`<button class="pic scan" data-i="${i}" data-hold="1" aria-label="Blurred picture. Hold for 3 seconds to reveal">${pic(f,1)}<span class="tag">Hold to reveal</span></button>`
  :`<div class="pic ${blur?'scan':''}" data-i="${i}">${pic(f,0)}</div>`;
  return`<article class="post"><b>${f.u}</b>${body}<p>${f.t}</p></article>`};
 const say=()=>{let t;const guard=S.guard&&S.on==='yes';
  if(S.on==='no')t='<b>Without the app.</b> Everything shows normally, as on any iPhone today.';
  else if(S.app==='home')t='<b>Tap an app.</b> Safari shows the precise blur. The social app shows the screen guard. The website shows blocking.';
- else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.${S.who==='woman'?' For other women, the chest, belly and back are blurred too.':''}`:'<b>Regular in Safari.</b> Only the parts that are not permissible to look at are blurred. The rest of the picture stays clear.';
+ else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.${S.who==='woman'?' For other women, the chest, belly and back are blurred too.':''}`:'<b>Regular in Safari.</b> Only the parts that are not permissible to look at are blurred. The rest of the picture stays clear, and a face is never blurred.';
  else if(S.app==='adult')t='<b>Blocked.</b> Known adult sites never load, in any browser.';
  else if(S.app==='gaze')t='<b>The app itself.</b> Turn the screen guard on here, then go back and open the social app.';
  else t=S.shield?'<b>Covered.</b> iPhone does not let us blur inside another app, so the whole app is covered for a moment.':guard?'<b>The guard is watching.</b> Scroll down. When something must not be seen, the app gets covered.':'<b>The guard is off.</b> Inside other apps nothing can be blurred. Turn the guard on in Gaze first.';

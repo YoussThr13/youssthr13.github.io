@@ -1,22 +1,23 @@
-# Gaze app: rules and iPhone design (draft 3)
+# Gaze app: rules and iPhone design (draft 4)
 
-Working title. Status: draft for discussion; no app code exists yet.
+Working title. Status: draft for discussion. The rules in section 2 are implemented and tested in `GazeCore`.
 The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.** Sources and scholarly differences: [ISLAMIC-RULINGS.md](ISLAMIC-RULINGS.md).
 
 ## 1. Principles
 
 1. **Everything stays on the phone.** Images and screen content are never uploaded, saved or logged.
-2. **When unsure, blur.** Gender unclear: apply the stricter of the two rules. Model not finished: stay blurred until it is.
-3. **Blur first, then reveal.** An image starts blurred and clears only once judged safe, so nothing flashes.
-4. **Honest claims.** Never tell users "blurs everything on your iPhone"; iOS does not allow it (section 4).
-5. **No shaming.** No counters of "sins", no reports to others unless the user turns on a companion.
+2. **Never blur a face.** Not at any level, for any viewer, and there is no setting for it. Faces are cut out of every blur, including one belonging to someone standing next to them.
+3. **When unsure, blur everything else.** Gender unclear: apply both rules, so the stricter wins. Body not outlined: blur the whole picture except faces.
+4. **Check first, then show.** A picture is an empty placeholder until it is judged, so nothing flashes and no face is blurred while waiting.
+5. **Honest claims.** Never tell users "blurs everything on your iPhone"; iOS does not allow it (section 4).
+6. **No shaming.** No counters of "sins", no reports to others unless the user turns on a companion.
 
 ## 2. What gets blurred
 
 ### Always, for every user, at every level (cannot be revealed)
 - Nudity and sexual acts, real, drawn, animated or AI-generated
 - Exposed or emphasised genitals or buttocks; exposed female breasts
-- Known adult sites are blocked completely, not blurred
+- Sexual pictures are removed completely, and known adult sites are blocked. Nothing is shown, so there is no blur and no face to keep clear
 
 ### By who is looking and who is shown
 
@@ -35,7 +36,7 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 ### Points where scholars differ (for the reviewer)
 - Whether the navel and the knee themselves are part of a man's awrah, and how the thigh is treated (matters for football and other sport)
 - Whether a woman may look at a man outside his awrah when there is no desire: some permit it, others forbid it
-- Whether a woman's face must be blurred for a man
+- Whether a man may look at a woman's face. **Decided: the app never blurs faces**; the scholar review should know this
 - What a Muslim woman may see of another woman, including a non-Muslim woman
 - Whether images carry the same ruling as looking in person
 
@@ -43,7 +44,7 @@ These differences are part of why there are two levels rather than one fixed rul
 
 ## 3. How blur behaves
 
-- Blur the **person or region**, not the whole image, when the detector is confident. Otherwise blur the whole image.
+- Blur the **person or region**, not the whole image, when the detector is confident. Otherwise blur the whole image except faces.
 - Strong pixelation plus blur, so the shape cannot be made out.
 - Video: check frames continuously. Once blurred, stay blurred for about 2 seconds after the last detection, to stop flicker.
 - **Reveal:** hold for 3 seconds, then visible for 10 seconds. Meant for mistakes and for family or medical images. Can be disabled. Never offered for the "always" list.
@@ -104,6 +105,7 @@ Finding people can use Apple's Vision framework. Steps 2 to 4 need a trained Cor
 ## 6. Build order
 
 0. **Browser prototype** (`prototype.html`): shows the rules and flow, with no real detection. Done.
+   **Rules engine** (`GazeCore`): Swift package shared by the app and its extensions. Done; run `swift test` in that folder.
 1. **Prototype of layer B** on a real iPhone, using a simple detector. Apple's Simulator cannot answer this. Decides whether the app can cover native apps at all.
 2. **Layer C**: adult-site and app blocking, plus onboarding (man or woman, level).
 3. **Layer A**: Safari extension, then the in-app browser.

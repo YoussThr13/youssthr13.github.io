@@ -1,4 +1,4 @@
-# Gaze app: rules and iPhone design (draft 1)
+# Gaze app: rules and iPhone design (draft 2)
 
 Working title. Status: draft for discussion; no app code exists yet.
 The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.**
@@ -20,14 +20,14 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 
 ### By who is looking and who is shown
 
-| User | Shown | Light | Standard (default) | Strict |
-|---|---|---|---|---|
-| Man | Woman | Swimwear, underwear, cleavage, tight clothing on chest, hips or buttocks | Everything except face and hands, including hair and body shape in tight clothes | The whole woman, face included |
-| Man | Man | Underwear, tight swimwear | Navel to knee, if bare or skin-tight | Same, counting navel and knee |
-| Woman | Man | Underwear, tight swimwear | Navel to knee, if bare or skin-tight | The whole man |
-| Woman | Woman | Swimwear, underwear, cleavage | Navel to knee, if bare or skin-tight; breasts | Everything except face, hair, hands and feet |
+| User | Shown | Regular (default) | Strict |
+|---|---|---|---|
+| Man | Woman | Only the parts not permissible to look at: anything bare or in tight clothes except face and hands, hair included | **Only the face is visible**, whatever the clothing |
+| Man | Man | Navel to knee, if bare or skin-tight | Same, counting navel and knee |
+| Woman | Man | Navel to knee, if bare or skin-tight | Only the face is visible (mirrors the rule for men; to confirm) |
+| Woman | Woman | Navel to knee and chest, if bare or skin-tight | Anything bare or tight except face, hair and hands (to confirm) |
 
-- A woman in loose clothing and hijab is **not** blurred at Standard.
+- A woman in loose clothing and hijab is **not** blurred at Regular. At Strict, only her face shows.
 - Children: only nudity, underwear and swimwear are blurred.
 - Drawings, anime and game characters: same rules as people (can be turned off, except for nudity).
 
@@ -38,7 +38,7 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 - What a Muslim woman may see of another woman, including a non-Muslim woman
 - Whether images carry the same ruling as looking in person
 
-These differences are why there are three levels rather than one fixed rule.
+These differences are part of why there are two levels rather than one fixed rule.
 
 ## 3. How blur behaves
 
@@ -57,7 +57,19 @@ An iPhone app **cannot draw a blur on top of another app**. Apple provides no ov
 |---|---|---|---|
 | **A. Precise blur** | Safari (through our extension), plus a browser in our app for YouTube, Instagram, X etc. on the web | Only the person or region is blurred | Not in native apps |
 | **B. Screen guard** | Any app, while the guard is on | Our app watches the screen. On a detection, Apple's Screen Time shield covers the **whole app** for a short time | Covers, does not blur. The content is visible for a moment first. User must start it |
-| **C. Blocking** | Whole phone | Adult sites blocked; chosen apps (TikTok, Instagram...) blocked, sending the user to layer A | All or nothing per app |
+| **C. Blocking** | Whole phone | Adult sites blocked; chosen apps (TikTok, Instagram...) blocked, with a message to use their websites in layer A | All or nothing per app |
+
+### Which iPhones
+Minimum: iOS 16, the first version where a person can approve Screen Time controls for their own phone.
+
+| | iOS 27 and later | iOS 16 to 26 |
+|---|---|---|
+| Layer A, precise blur | Yes | Yes, the same |
+| Layer B, screen guard | ScreenCaptureKit, inside the app | ReplayKit screen broadcast, in a separate extension with about 50 MB of memory. Needs a much smaller detector and fewer checks |
+| Layer C, blocking | Yes | Yes, the same |
+| Suggested default | Guard on | Block the risky apps and use their websites in layer A; guard optional |
+
+If the older guard proves too weak in testing, older phones still get A and C in full.
 
 ### Layer B is the risky part: prove it first
 iOS 27 brought ScreenCaptureKit to iPhone. Apple's sample captures the full display and keeps running in the background, replacing the older broadcast extension. Not yet known, to be tested on a real iPhone:
@@ -67,6 +79,8 @@ iOS 27 brought ScreenCaptureKit to iPhone. Apple's sample captures the full disp
 - Does iOS stop it after a while, on lock, or during calls?
 - Will App Review accept screen capture for this purpose?
 - Which app is on screen is not given to us, so the shield may have to cover all guarded apps at once
+- After the cover lifts, the same content is still on screen. The user needs a few seconds to scroll past before it covers again; the prototype uses 3
+- On older phones: can the broadcast extension detect and trigger the shield within its memory limit?
 - Copy-protected video (Netflix etc.) is expected to appear black to us, so it cannot be checked
 
 ### Apple requirements
@@ -88,7 +102,8 @@ Finding people can use Apple's Vision framework. Steps 2 to 4 need a trained Cor
 
 ## 6. Build order
 
-1. **Prototype of layer B** on a real iPhone, using a simple detector. Decides whether the app can cover native apps at all.
+0. **Browser prototype** (`prototype.html`): shows the rules and flow, with no real detection. Done.
+1. **Prototype of layer B** on a real iPhone, using a simple detector. Apple's Simulator cannot answer this. Decides whether the app can cover native apps at all.
 2. **Layer C**: adult-site and app blocking, plus onboarding (man or woman, level).
 3. **Layer A**: Safari extension, then the in-app browser.
 4. **Custom model** for the full section 2 table.

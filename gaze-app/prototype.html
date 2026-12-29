@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gaze app prototype</title>
+<meta name="claude:search" content="Interactive iPhone mock-up of an app that helps Muslims lower their gaze. Choose who is using it, Regular or Strict, and the iPhone version, then open Safari, a social app or a blocked site on the simulated phone to see what is blurred, covered or blocked. Turquoise page with a phone and drawn figures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@600&display=swap">
+<style>
+:root{--teal:#0b6570;--deep:#074a53;--pale:#d9f0ef;--ink:#0d2a2e;--red:#d63f2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--teal);color:#fff;color-scheme:light;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Reem Kufi",Figtree,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #ffb3a6;outline-offset:2px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(24px,5vw,80px);max-width:1040px;margin:auto;align-items:center}
+.top>div>p{max-width:46ch}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6px}
+.seg{display:flex;background:var(--deep);border-radius:12px;padding:4px;max-width:420px}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-weight:600;padding:4px 6px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#now{background:var(--pale);color:var(--ink);border-radius:12px;padding:14px 16px;margin-top:22px;max-width:420px;min-height:100px}
+.small{font-size:14px;opacity:.92}
+/* phone */
+.phone{width:336px;max-width:100%;height:690px;background:#111;border-radius:54px;padding:11px;margin:auto;box-shadow:inset 0 0 0 2px #6b7678,0 26px 50px #03303780}
+.scr{position:relative;height:100%;border-radius:44px;overflow:hidden;background:#fff;color:var(--ink);display:flex;flex-direction:column}
+.bar{height:46px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:14px;position:relative;z-index:9}
+.isl{position:absolute;left:50%;translate:-50% 0;top:10px;width:92px;height:27px;border-radius:20px;background:#000}
+.old .isl{top:-1px;width:140px;border-radius:0 0 18px 18px}
+.rec{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:13px}
+#view{flex:1;overflow-y:auto;position:relative;overscroll-behavior:contain;scrollbar-width:none}
+.dark{color:#fff}
+.homebar{position:absolute;bottom:0;left:0;right:0;height:34px;z-index:20;display:grid;place-items:center}
+.homebar i{width:120px;height:5px;border-radius:9px;background:currentColor;mix-blend-mode:difference;color:#fff}
+.home{position:absolute;inset:0;background:linear-gradient(#19929a,#0a4f63)}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;padding:70px 38px;color:#fff;text-align:center;font-weight:500;font-size:14px;position:relative}
+.apps svg{display:block;width:76px;height:76px;margin:0 auto 6px;border-radius:18px}
+.hd{position:sticky;top:0;z-index:5;background:#fffffff2;padding:8px 16px;border-bottom:1px solid #d5dfe0;font-weight:700;font-size:18px}
+.url{background:#e9eeee;border-radius:10px;text-align:center;font-size:14px;font-weight:500;padding:7px}
+.post{border-bottom:8px solid #e9eeee}.post p{margin:0;padding:9px 16px 13px;font-size:14px}.post b{display:block;padding:10px 16px 8px;font-size:14px}
+.pic{display:block;width:100%;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pic>svg{display:block;width:100%}
+.scan>svg{filter:blur(22px)}
+.tag{position:absolute;left:10px;bottom:10px;background:#0d2a2ed9;color:#fff;border-radius:8px;padding:4px 9px;font-size:13px;overflow:hidden}
+.hold .tag::after{content:"";position:absolute;left:0;bottom:0;height:4px;background:#ff8b78;width:100%;animation:f 3s linear}
+@keyframes f{from{width:0}}
+.never{height:200px;display:grid;place-content:center;text-align:center;background:#9fb0b2;padding:20px;font-size:14px;font-weight:600}
+.full{position:absolute;inset:0;z-index:12;background:#e8f4f3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:12px}
+.full svg{width:84px}.full h3,.set h3{margin:0;font-size:22px;line-height:1.2}.full p{margin:0;font-size:15px}
+.go{background:var(--teal);color:#fff;font-weight:600;border-radius:12px;min-height:48px;padding:10px 20px;width:100%}
+.go.stop{background:var(--red)}
+.set{padding:14px 16px 60px}.set p{font-size:14px;margin:6px 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;background:#eaf3f3;margin-top:2px;text-align:left;font-size:15px}
+.row:first-of-type{border-radius:12px 12px 0 0}.row.last{border-radius:0 0 12px 12px}
+.set h4{margin:20px 0 6px;font-size:15px}.row span{font-weight:700;color:var(--teal)}
+.sheet{position:absolute;inset:auto 0 0;z-index:15;background:#fff;border-radius:26px 26px 0 0;padding:24px 20px 44px;box-shadow:0 0 0 900px #0008}
+.sheet p{font-size:14px}.sheet .no{width:100%;min-height:44px;font-weight:600}
+.white{background:#fff;color:var(--ink)}.in{max-width:1040px;margin:auto}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #b9cdcf;vertical-align:top}thead th{border-bottom:3px solid var(--teal)}
+@media(max-width:680px){.top{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.hold .tag::after{animation-timing-function:steps(3)}}
+</style></head><body>
+<main><section class="band"><div class="top">
+<div><h1>Try the app on a simulated iPhone</h1>
+<p>Change the settings, then tap the apps on the phone. Hold a blurred picture for 3 seconds to reveal it.</p>
+<div id="ctl"></div>
+<div id="now" aria-live="polite"></div>
+<p class="small">This is a drawn simulation with sample posts. No real detection runs here, and the reaction times are guesses until we test on a real iPhone.</p></div>
+<div class="phone" id="phone"><div class="scr">
+<div class="bar" id="bar"><span id="time">9:41</span><div class="isl"></div><span id="rec"></span></div>
+<div id="view"></div><div id="over"></div>
+<button class="homebar" id="homeb" aria-label="Go to Home Screen"><i></i></button></div></div>
+</div></section>
+<section class="band white"><div class="in"><h2>What each iPhone gets</h2>
+<table><thead><tr><th>Protection</th><th>iOS 27</th><th>iOS 16 to 26</th></tr></thead><tbody>
+<tr><th>Blur in Safari and our browser</th><td>Yes, part by part</td><td>Yes, the same</td></tr>
+<tr><th>Adult sites blocked</th><td>Yes</td><td>Yes</td></tr>
+<tr><th>Cover other apps</th><td>Screen guard with Apple's new capture</td><td>Screen guard with the older screen broadcast. Less memory, so a smaller detector</td></tr>
+<tr><th>If the guard is off</th><td>Block chosen apps and use their websites in our browser</td><td>The same. The safer default on older phones</td></tr>
+</tbody></table></div></section></main>
+<script>{
+const $=i=>document.getElementById(i);
+const S={who:'man',level:'regular',ios:'27',on:'yes',app:'home',guard:false,sheet:false,shield:0,pend:false,said:''};
+const opts=[['who','Who is using the phone',[['man','Man'],['woman','Woman']]],['level','Level',[['regular','Regular'],['strict','Strict']]],['ios','iPhone',[['27','iOS 27'],['old','iOS 16 to 26']]],['on','Compare',[['yes','With the app'],['no','Without it']]]];
+/* RULES: parts are bare, tight or loose */
+const P=['shins','thighs','torso','arms','hands','neck','hair','face'];
+const hide=p=>{
+  if(S.on==='no'||!p)return[];
+  const open=k=>p.wear[k]!=='loose', strict=S.level==='strict';
+  if(p.sex!==S.who&&strict)return P.filter(k=>k!=='face');
+  if(p.sex==='woman'&&S.who==='man')return P.filter(k=>k!=='face'&&k!=='hands'&&open(k));
+  if(p.sex==='woman'&&S.who==='woman')return strict?P.filter(k=>!['face','hair','hands'].includes(k)&&open(k)):['thighs','torso'].filter(open);
+  return['thighs'].filter(open)};
+const L='loose',T='tight',B='bare';
+const people={
+ hijab:{sex:'woman',skin:'#c98d62',top:'#2f5d8c',low:'#2f5d8c',dress:1,veil:'#e9dccb',wear:{shins:L,thighs:L,torso:L,arms:L,hands:B,neck:L,hair:L}},
+ casual:{sex:'woman',skin:'#e0ad86',top:'#e2674a',low:'#35506e',hairc:'#4a2c1d',wear:{shins:T,thighs:T,torso:T,arms:B,hands:B,neck:B,hair:B}},
+ runner:{sex:'man',skin:'#9a6440',top:'#f4f4ee',low:'#c0392b',shorts:1,hairc:'#1d1512',wear:{shins:B,thighs:B,torso:L,arms:B,hands:B,neck:B,hair:B}},
+ thobe:{sex:'man',skin:'#b87d55',top:'#f7f5ee',low:'#f7f5ee',dress:1,hairc:'#1d1512',beard:1,wear:{shins:L,thighs:L,torso:L,arms:L,hands:B,neck:B,hair:B}}};
+const feed=[
+ {u:'atlas.trails',t:'First snow above the valley this morning.',bg:'hill'},
+ {u:'noor.reads',t:'Three books I finished this month.',bg:'room',p:'hijab'},
+ {u:'city.style',t:'Weekend outfit, nothing fancy.',bg:'street',p:'casual'},
+ {u:'sunday.league',t:'We won 3 to 1. My knees did not.',bg:'pitch',p:'runner'},
+ {u:'yusuf.bakes',t:'Bread before Fajr. Worth it.',bg:'room',p:'thobe'},
+ {u:'unknown_account',t:'Suggested for you',bad:1}];
+const bgs={
+ hill:'<rect width="300" height="260" fill="#a9dbe8"/><circle cx="225" cy="60" r="24" fill="#fff3c9"/><path d="M0 170Q70 60 130 130T300 90V260H0z" fill="#5f9fae"/><path d="M70 105Q90 80 115 116L98 122 86 112z" fill="#fff"/><path d="M0 210Q120 140 300 200V260H0z" fill="#2f6f63"/>',
+ room:'<rect width="300" height="260" fill="#f0d9b8"/><rect y="225" width="300" height="35" fill="#b98a5c"/><rect x="22" y="40" width="66" height="90" rx="33" fill="#bfe3ea"/><path d="M205 95h80v8h-80zM205 145h80v8h-80z" fill="#8a5f3b"/><path d="M212 65h10v30h-10zM226 58h9v37h-9zM240 70h12v25h-12zM215 118h12v27h-12zM250 112h9v33h-9z" fill="#c7573f"/>',
+ street:'<rect width="300" height="260" fill="#cfe5ea"/><path d="M0 40h75v185H0zM225 20h75v205h-75z" fill="#d79a78"/><path d="M15 65h18v28H15zM45 65h18v28H45zM15 120h18v28H15zM240 50h18v28h-18zM270 50h18v28h-18zM240 110h18v28h-18z" fill="#5d3d35"/><rect y="225" width="300" height="35" fill="#8f9ea0"/>',
+ pitch:'<rect width="300" height="260" fill="#bfe2ef"/><path d="M0 110h300v150H0z" fill="#4d9b57"/><path d="M0 160h300v30H0z" fill="#5cab64"/><path d="M190 60h90v70h-6V66h-78v64h-6z" fill="#fff"/><circle cx="92" cy="240" r="11" fill="#fff" stroke="#222" stroke-width="3"/>'};
+const parts=p=>{
+ const bareTop=p.wear.arms===B, sk=p.skin;
+ return{
+ shins:p.dress?`<path d="M116 190h68l8 48h-84z" fill="${p.low}"/>`:`<path d="M122 188h22v48h-20zM156 188h22l-2 48h-20z" fill="${p.shorts?sk:p.low}"/><path d="M116 234h28v10h-32zM156 234h28l4 10h-32z" fill="#2b2f33"/>`,
+ thighs:p.dress?`<path d="M120 140h60l5 52h-70z" fill="${p.low}"/>`:p.shorts?`<path d="M121 160h24v32h-23zM155 160h24l-1 32h-22z" fill="${sk}"/><path d="M120 138h60l4 32h-31l-3-10-3 10h-31z" fill="${p.low}"/>`:`<path d="M120 138h60v54h-24l-6-34-6 34h-24z" fill="${p.low}"/>`,
+ torso:`<path d="M122 82Q150 74 178 82L182 142H118z" fill="${p.top}"/>`,
+ arms:`<path d="M126 90L106 142M174 90L194 142" stroke="${bareTop?sk:p.top}" stroke-width="${bareTop?13:18}" stroke-linecap="round"/>${bareTop?`<path d="M127 90L120 107M173 90L180 107" stroke="${p.top}" stroke-width="18" stroke-linecap="round"/>`:''}`,
+ hands:`<circle cx="104" cy="151" r="8" fill="${sk}"/><circle cx="196" cy="151" r="8" fill="${sk}"/>`,
+ neck:p.veil?`<path d="M126 56h48l8 42Q150 116 118 98z" fill="${p.veil}"/>`:`<path d="M142 66h16v16q-8 8-16 0z" fill="${sk}"/>`,
+ hair:p.veil?`<ellipse cx="150" cy="48" rx="29" ry="32" fill="${p.veil}"/>`:p.sex==='woman'?`<path d="M122 50Q122 14 150 14T178 50V92H122z" fill="${p.hairc}"/>`:`<path d="M126 48Q122 16 150 16T174 48z" fill="${p.hairc}"/>`,
+ face:`<ellipse cx="150" cy="49" rx="20" ry="24" fill="${sk}"/><circle cx="142" cy="47" r="2.3" fill="#251a16"/><circle cx="158" cy="47" r="2.3" fill="#251a16"/><path d="M144 59q6 5 12 0" fill="none" stroke="#6b3427" stroke-width="2"/>${p.beard?`<path d="M130 52Q132 76 150 78T170 52Q166 64 158 63h-16Q134 64 130 52z" fill="${p.hairc}"/>`:''}`}};
+const pic=(f,blur)=>{const p=people[f.p],h=blur&&p?hide(p):[];let s=bgs[f.bg];
+ if(p){const d=parts(p),order=['hair',...P.filter(k=>k!=='hair')];s+=`<g filter="url(#bl)">${order.filter(k=>h.includes(k)).map(k=>d[k]).join('')}</g>`+order.filter(k=>!h.includes(k)).map(k=>d[k]).join('')}
+ return`<svg viewBox="0 0 300 260" aria-hidden="true"><defs><filter id="bl" x="-50%" y="-30%" width="200%" height="160%"><feGaussianBlur stdDeviation="11"/></filter></defs>${s}</svg>`};
+const eye='<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="#0b6570"/><path d="M14 36Q40 62 66 36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M24 49l-5 8M40 53v10M56 49l5 8" stroke="#ffb3a6" stroke-width="5" stroke-linecap="round"/></svg>';
+const icons={safari:'<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#fff"/><circle cx="40" cy="40" r="30" fill="#2b8fd6"/><path d="M57 23L45 45 35 35z" fill="#e4412e"/><path d="M23 57l22-12-10-10z" fill="#fff"/></svg>',social:'<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#d9486a"/><rect x="18" y="18" width="44" height="44" rx="12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="40" cy="40" r="10" fill="#fff"/></svg>',adult:'<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#39454a"/><circle cx="40" cy="40" r="24" fill="none" stroke="#fff" stroke-width="5"/><path d="M16 40h48M40 16q-22 24 0 48M40 16q22 24 0 48" fill="none" stroke="#fff" stroke-width="4"/></svg>',gaze:eye};
+const names={safari:'Safari',social:'Social app',adult:'Adult website',gaze:'Gaze'};
+let timers=[],io,seen=new Map();
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clear=()=>{timers.forEach(clearTimeout);timers=[];if(io)io.disconnect();seen.clear()};
+const post=(f,i,web)=>{const n=f.bad?1:hide(people[f.p]).length;
+ const blur=web&&S.on==='yes',body=f.bad?`<div class="never pic" data-i="${i}">${blur?'Always blurred<br>This cannot be revealed':'An explicit image would be here.<br>It is not drawn in this demo.'}</div>`
+ :blur&&n?`<button class="pic scan" data-i="${i}" data-hold="1" aria-label="Blurred picture. Hold for 3 seconds to reveal">${pic(f,1)}<span class="tag">Hold to reveal</span></button>`
+ :`<div class="pic ${blur?'scan':''}" data-i="${i}">${pic(f,0)}</div>`;
+ return`<article class="post"><b>${f.u}</b>${body}<p>${f.t}</p></article>`};
+const say=()=>{let t;const guard=S.guard&&S.on==='yes';
+ if(S.on==='no')t='<b>Without the app.</b> Everything shows normally, as on any iPhone today.';
+ else if(S.app==='home')t='<b>Tap an app.</b> Safari shows the precise blur. The social app shows the screen guard. The website shows blocking.';
+ else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.`:'<b>Regular in Safari.</b> Only the parts that are not permissible to look at are blurred. The rest of the picture stays clear.';
+ else if(S.app==='adult')t='<b>Blocked.</b> Known adult sites never load, in any browser.';
+ else if(S.app==='gaze')t='<b>The app itself.</b> Turn the screen guard on here, then go back and open the social app.';
+ else t=S.shield?'<b>Covered.</b> iPhone does not let us blur inside another app, so the whole app is covered for a moment.':guard?'<b>The guard is watching.</b> Scroll down. When something must not be seen, the app gets covered.':'<b>The guard is off.</b> Inside other apps nothing can be blurred. Turn the guard on in Gaze first.';
+ if(t!==S.said){S.said=t;$('now').innerHTML=t}};
+const ctl=()=>$('ctl').innerHTML=opts.map(([k,l,o])=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,n])=>`<button id="${k}-${v}" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${n}</button>`).join('')}</div></fieldset>`).join('');
+const over=()=>{const o=$('over');
+ if(S.sheet)o.innerHTML=`<div class="sheet"><h3>${S.ios==='27'?'Share your screen with Gaze?':'Screen Broadcast'}</h3><p>${S.ios==='27'?'Gaze checks the screen on this phone. Nothing is saved or sent. (Our mock of the iOS 27 prompt.)':'Gaze will see everything on your screen until you stop. Nothing is saved or sent. (Our mock of the older iOS prompt.)'}</p><button class="go" id="start" data-a="start">${S.ios==='27'?'Share entire screen':'Start Broadcast'}</button><button class="no" data-a="cancel" id="cancel">Cancel</button></div>`;
+ else if(S.shield)o.innerHTML=`<div class="full">${eye}<h3>Lower your gaze</h3><p>Something on this screen should not be seen. The app opens again in <b>${S.shield}</b> seconds. Scroll past it quickly then.</p><button class="go" data-a="home" id="leave">Close the app</button></div>`;
+ else o.innerHTML='';
+ $('rec').innerHTML=S.guard&&S.on==='yes'?'<span class="rec">Guard on</span>':'';say()};
+const shield=()=>{S.shield=6;over();const tick=()=>{S.shield--;over();if(S.shield>0)later(tick,1000);else later(check,3000)};later(tick,1000)};
+const check=()=>{if(S.shield||S.app!=='social'||!S.guard||S.on==='no')return;
+ if([...seen.values()].some(Boolean))shield()};
+const render=()=>{clear();S.shield=0;const v=$('view');$('phone').classList.toggle('old',S.ios==='old');
+ $('bar').className='bar'+(S.app==='home'?' dark':'');v.scrollTop=0;
+ if(S.app==='home')v.innerHTML=`<div class="apps">${Object.keys(names).map(k=>`<button id="app-${k}" data-app="${k}">${icons[k]}${names[k]}</button>`).join('')}</div>`;
+ if(S.app==='safari')v.innerHTML=`<div class="hd"><div class="url">social.example</div></div>${feed.map((f,i)=>post(f,i,1)).join('')}`;
+ if(S.app==='social')v.innerHTML=`<div class="hd">Social app</div>${feed.map((f,i)=>post(f,i,0)).join('')}`;
+ if(S.app==='adult')v.innerHTML=S.on==='no'?'<div class="full"><h3>The adult site would open here</h3><p>Nothing stops it without the app.</p></div>':`<div class="full">${eye}<h3>This site is blocked</h3><p>Adult sites are blocked for everyone, at every level.</p><button class="go" data-a="home" id="back">Go back</button></div>`;
+ if(S.app==='gaze')v.innerHTML=`<div class="set"><h3>${S.on==='no'?'Protection is off':'You are protected'}</h3><p>Safari blur and adult site blocking are always on.</p>
+  <button class="go ${S.guard?'stop':''}" id="guard" data-a="guard">${S.guard?'Stop screen guard':'Start screen guard'}</button><p>The guard covers other apps when something must not be seen.</p>
+  <h4>Who is using this iPhone</h4>${[['man','Man'],['woman','Woman']].map(([k,n],i)=>`<button class="row ${i?'last':''}" id="g-${k}" data-k="who" data-v="${k}">${n}<span>${S.who===k?'✓':''}</span></button>`).join('')}
+  <h4>Level</h4><button class="row" id="g-reg" data-a="weaker"><div>Regular<br><small>Blur what is not permissible</small></div><span>${S.level==='regular'?'✓':S.pend?'In 24 h':''}</span></button><button class="row last" id="g-str" data-k="level" data-v="strict"><div>Strict<br><small>Show only the face</small></div><span>${S.level==='strict'?'✓':''}</span></button>
+  <p>${S.pend?'Regular starts in 24 hours. This wait protects you in a weak moment.':'Going to Strict is instant. Going back takes 24 hours.'}</p></div>`;
+ $('homeb').style.display=S.app==='home'?'none':'';
+ document.querySelector('.scr').style.background=S.app==='home'?'linear-gradient(#19929a,#0a4f63)':'#fff';
+ if(S.app==='safari')later(()=>v.querySelectorAll('.scan').forEach(e=>e.classList.remove('scan')),600);
+ if(S.app==='social'&&S.guard&&S.on==='yes'){
+  io=new IntersectionObserver(es=>{es.forEach(e=>{const f=feed[e.target.dataset.i];seen.set(e.target,e.isIntersecting&&(f.bad||hide(people[f.p]).length>0))});later(check,S.ios==='27'?700:1400)},{root:v,threshold:.45});
+  v.querySelectorAll('.pic').forEach(e=>io.observe(e))}
+ over()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){S[d.k]=d.v;if(d.k==='level')S.pend=false;if(d.k==='ios'){S.guard=false;S.sheet=false}ctl();render();$(b.id)?.focus({preventScroll:true})}
+ else if(d.app){S.app=d.app;render()}
+ else if(b.id==='homeb'||d.a==='home'){S.app='home';S.sheet=false;render()}
+ else if(d.a==='guard'){if(S.guard){S.guard=false;render()}else{S.sheet=true;over()}}
+ else if(d.a==='start'){S.guard=true;S.sheet=false;render()}
+ else if(d.a==='cancel'){S.sheet=false;over()}
+ else if(d.a==='weaker'&&S.level==='strict'){S.pend=true;render()}});
+let hold;const drop=()=>{clearTimeout(hold);document.querySelectorAll('.hold').forEach(x=>x.classList.remove('hold'))};
+const press=e=>{const b=e.target.closest?.('[data-hold]');if(!b||b.dataset.open||b.classList.contains('hold')||(e.type==='keydown'&&e.key!==' '&&e.key!=='Enter'))return;
+ if(e.type==='keydown')e.preventDefault();b.classList.add('hold');hold=later(()=>{b.classList.remove('hold');b.dataset.open=1;const f=feed[b.dataset.i];b.innerHTML=pic(f,0)+'<span class="tag">Visible for 10 seconds</span>';later(()=>{delete b.dataset.open;b.innerHTML=pic(f,1)+'<span class="tag">Hold to reveal</span>'},10000)},3000)};
+document.addEventListener('pointerdown',press);document.addEventListener('keydown',press);
+['pointerup','pointercancel','keyup'].forEach(x=>document.addEventListener(x,drop));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+const n=new Date();$('time').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');
+const keep=['who','level','ios','on','app','guard','pend'];
+const boot=d=>{keep.forEach(k=>{if(d&&k in d)S[k]=d[k]});ctl();render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>Object.fromEntries(keep.map(k=>[k,S[k]])));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}</script></body></html>

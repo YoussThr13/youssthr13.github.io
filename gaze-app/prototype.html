@@ -88,7 +88,7 @@ const hide=p=>{
   if(S.on==='no'||!p)return[];
   const open=k=>p.wear[k]!=='loose', strict=S.level==='strict';
   if(p.sex!==S.who&&strict)return P.filter(k=>k!=='face');
-  if(p.sex==='woman'&&S.who==='man')return P.filter(k=>k!=='face'&&k!=='hands'&&p.wear[k]===B);
+  if(p.sex==='woman'&&S.who==='man')return P.filter(k=>k!=='face'&&k!=='hands'&&(p.wear[k]===B||(p.wear[k]===T&&(k==='torso'||k==='thighs'))));
   if(p.sex==='woman'&&S.who==='woman')return strict?['thighs','torso'].filter(open):['thighs'].filter(k=>p.wear[k]===B);
   return['thighs'].filter(k=>strict?open(k):p.wear[k]===B)};
 const people={
@@ -136,7 +136,7 @@ const post=(f,i,web)=>{const n=f.bad?1:hide(people[f.p]).length;
 const say=()=>{let t;const guard=S.guard&&S.on==='yes';
  if(S.on==='no')t='<b>Without the app.</b> Everything shows normally, as on any iPhone today.';
  else if(S.app==='home')t='<b>Tap an app.</b> Safari shows the precise blur. The social app shows the screen guard. The website shows blocking.';
- else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.${S.who==='woman'?' For other women, the chest, belly and back are blurred too.':''}`:'<b>Regular in Safari.</b> Only what clothes do not cover is blurred, such as hair, neck, cleavage, arms and legs. The rest of the picture stays clear, and a face is never blurred.';
+ else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.${S.who==='woman'?' For other women, the chest, belly and back are blurred too.':''}`:'<b>Regular in Safari.</b> What clothes do not cover is blurred, such as hair, neck, cleavage, arms and legs. So are the chest and hips in tight clothes. The rest of the picture stays clear, and a face is never blurred.';
  else if(S.app==='adult')t='<b>Blocked.</b> Known adult sites never load, in any browser.';
  else if(S.app==='gaze')t='<b>The app itself.</b> Turn the screen guard on here, then go back and open the social app.';
  else t=S.shield?'<b>Covered.</b> iPhone does not let us blur inside another app, so the whole app is covered for a moment.':guard?'<b>The guard is watching.</b> Scroll down. When something must not be seen, the app gets covered.':'<b>The guard is off.</b> Inside other apps nothing can be blurred. Turn the guard on in Gaze first.';
@@ -159,7 +159,7 @@ const render=()=>{clear();S.shield=0;const v=$('view');$('phone').classList.togg
  if(S.app==='gaze')v.innerHTML=`<div class="set"><h3>${S.on==='no'?'Protection is off':'You are protected'}</h3><p>Safari blur and adult site blocking are always on.</p>
   <button class="go ${S.guard?'stop':''}" id="guard" data-a="guard">${S.guard?'Stop screen guard':'Start screen guard'}</button><p>The guard covers other apps when something must not be seen.</p>
   <h4>Who is using this iPhone</h4>${[['man','Man'],['woman','Woman']].map(([k,n],i)=>`<button class="row ${i?'last':''}" id="g-${k}" data-k="who" data-v="${k}">${n}<span>${S.who===k?'✓':''}</span></button>`).join('')}
-  <h4>Level</h4><button class="row" id="g-reg" data-a="weaker"><div>Regular<br><small>Blur what clothes do not cover</small></div><span>${S.level==='regular'?'✓':S.pend?'In 24 h':''}</span></button><button class="row last" id="g-str" data-k="level" data-v="strict"><div>Strict<br><small>Show only the face</small></div><span>${S.level==='strict'?'✓':''}</span></button>
+  <h4>Level</h4><button class="row" id="g-reg" data-a="weaker"><div>Regular<br><small>Blur bare skin, hair and tight clothes</small></div><span>${S.level==='regular'?'✓':S.pend?'In 24 h':''}</span></button><button class="row last" id="g-str" data-k="level" data-v="strict"><div>Strict<br><small>Show only the face</small></div><span>${S.level==='strict'?'✓':''}</span></button>
   <p>${S.pend?'Regular starts in 24 hours. This wait protects you in a weak moment.':'Going to Strict is instant. Going back takes 24 hours.'}</p></div>`;
  $('homeb').style.display=S.app==='home'?'none':'';
  document.querySelector('.scr').style.background=S.app==='home'?'linear-gradient(#19929a,#0a4f63)':'#fff';

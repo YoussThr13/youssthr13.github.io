@@ -43,11 +43,12 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: [.hair: .bare, .arms: .loose, .hands: .bare])), [.hair])
     }
 
-    func testRegularNeverHidesClothes() {
+    func testRegularHidesClothesOnlyWhereTightOnesShowHerShape() {
         for v in Viewer.allCases { for sex in Person.Sex.allCases { for c in [Coverage.tight, .loose] {
-            XCTAssertEqual(blurred(v, .regular, Person(sex: sex, parts: all(c))), [])
+            let shape: Set<BodyPart> = v == .man && sex != .man && c == .tight ? [.chest, .navelToKnee] : []
+            XCTAssertEqual(blurred(v, .regular, Person(sex: sex, parts: all(c))), shape)
         } } }
-        let lowNeckline: [BodyPart: Coverage] = [.hair: .bare, .neck: .bare, .chest: .bare, .belly: .tight, .navelToKnee: .tight, .hands: .bare]
+        let lowNeckline: [BodyPart: Coverage] = [.hair: .bare, .neck: .bare, .chest: .bare, .belly: .tight, .navelToKnee: .loose, .hands: .bare]
         XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: lowNeckline)), [.hair, .neck, .chest])
     }
 

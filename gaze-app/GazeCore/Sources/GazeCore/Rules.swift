@@ -32,7 +32,7 @@ public struct Rules: Sendable {
 
     private func blurredParts(of person: Person) -> Set<BodyPart> {
         let seen = Set(person.parts.keys)
-        // Regular leaves clothes alone, even tight ones, and hides only what they do not cover.
+        // Regular leaves clothes alone, except where tight ones show a woman's chest or hips to a man.
         let uncovered = Set(person.parts.filter { $0.value == .bare || $0.value == .unknown }.keys)
         let notLoose = Set(person.parts.filter { $0.value != .loose }.keys)
 
@@ -65,7 +65,8 @@ public struct Rules: Sendable {
 
     private func rulesForWoman(seen: Set<BodyPart>, notLoose: Set<BodyPart>, uncovered: Set<BodyPart>) -> Set<BodyPart> {
         switch (viewer, level) {
-        case (.man, .regular): return uncovered.subtracting([.hands])
+        case (.man, .regular):
+            return uncovered.subtracting([.hands]).union(notLoose.intersection([.chest, .navelToKnee]))
         case (.man, .strict): return seen
         case (.woman, .regular): return uncovered.intersection([.navelToKnee])
         case (.woman, .strict): return notLoose.intersection(Self.private)

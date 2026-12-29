@@ -1,13 +1,19 @@
 // Finds people in a picture and blurs the pixels that RULES.md says to blur.
 // Everything runs on this device. A face is never blurred.
 //
-// Regular hides only what clothes do not cover: hair and bare skin, cleavage included.
+// Regular hides what clothes do not cover (hair and bare skin, cleavage included)
+// and the chest and hips where tight clothes show their shape.
 
 const HAIR = 1, SKIN = 2, FACE = 3, CLOTHES = 4, THINGS = 5;
 const MAX_SIDE = 960;
 const SURE_OF_SEX = 0.85;
+// Classes of the shape detector that mean "covered, but the shape shows".
+const SHAPES = { 0: 'hips', 15: 'hips', 16: 'chest', 17: 'hips' };
+const SHAPE_SCORE = { chest: 0.25, hips: 0.2 };
+// A trouser leg narrower than this share of the thigh's length follows the leg.
+const TIGHT_LEG = 0.5;
 
-export async function createEngine({ vision, faceapi, files, onProgress = () => {} }) {
+export async function createEngine({ vision, faceapi, ort, files, onProgress = () => {} }) {
   const fileset = { wasmLoaderPath: files.wasmLoader, wasmBinaryPath: files.wasm };
   const base = data => ({ ...(typeof data === 'string' ? { modelAssetPath: data } : { modelAssetBuffer: data }), delegate: 'CPU' });
   onProgress('Loading the hair and skin detector');
@@ -22,7 +28,11 @@ export async function createEngine({ vision, faceapi, files, onProgress = () => 
   await faceapi.tf.ready();
   await faceapi.nets.ssdMobilenetv1.loadFromUri(files.faceModels);
   await faceapi.nets.ageGenderNet.loadFromUri(files.faceModels);
-  return { segmenter, poser, faceapi };
+  onProgress('Loading the clothing detector');
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = files.ortWasm;
+  const shaper = await ort.InferenceSession.create(files.shapes, { executionProviders: ['wasm'] });
+  return { segmenter, poser, faceapi, ort, shaper };
 }
 
 /** Everything about the picture that does not depend on the settings. */
@@ -49,7 +59,9 @@ export async function analyse(engine, source) {
   const poses = engine.poser.detect(image).landmarks.map(points =>
     points.map(p => ({ x: p.x * w, y: p.y * h, seen: p.visibility ?? 1 })));
   const owner = assignPixels(maps, faces, w, h);
-  return { image, w, h, faces, maps, poses, owner };
+  const seen = await findShapes(engine, image, faces);
+  const shapes = [...seen, ...hipsBelow(seen, faces, poses, owner, w, h), ...tightLegs(poses, maps, w, h)];
+  return { image, w, h, faces, maps, poses, owner, shapes };
 }
 
 /**
@@ -57,13 +69,14 @@ export async function analyse(engine, source) {
  * Returns a canvas with the pixels blurred, and what was decided per face.
  */
 export function render(picture, { viewer, level, sexOf = [] }) {
-  const { image, w, h, faces, maps, poses, owner } = picture;
+  const { image, w, h, faces, maps, poses, owner, shapes } = picture;
   const plans = faces.map((f, i) => plan(sexOf[i] ?? f.sex, viewer, level));
   const nobody = plan('unsure', viewer, level); // a body without a visible face
   const people = faces.length || poses.length; // nobody at all: leave the picture alone
   const hand = handPixels(poses, maps[SKIN], w, h);
   const hips = hipToKneePixels(poses, w, h, level === 'strict');
 
+  const shape = shapePixels(shapes, w, h);
   const weight = new Float32Array(w * h);
   for (let i = 0; i < weight.length && people; i++) {
     const p = owner[i] < 0 ? nobody : plans[owner[i]];
@@ -71,6 +84,7 @@ export function render(picture, { viewer, level, sexOf = [] }) {
     let v = p.hair ? hair : 0;
     if (p.skin && !(p.handsClear && hand[i])) v += maps[SKIN][i];
     if (p.clothes) v += clothes;
+    else if (p.shape && shape[i]) v += clothes;
     if (p.hips && hips[i] && !hand[i]) v = Math.max(v, maps[SKIN][i]);
     weight[i] = v;
   }
@@ -103,12 +117,12 @@ export function plan(sex, viewer, level) {
     ? { hips: true }
     : strict ? { hair: true, skin: true, clothes: true } : { hips: true };
   const woman = viewer === 'man'
-    ? { hair: true, skin: true, clothes: strict, handsClear: !strict }
+    ? { hair: true, skin: true, clothes: strict, shape: true, handsClear: !strict }
     : { hips: true };
   if (sex === 'man') return man;
   if (sex === 'woman') return woman;
   const both = {};
-  for (const k of ['hair', 'skin', 'clothes', 'hips']) both[k] = !!(man[k] || woman[k]);
+  for (const k of ['hair', 'skin', 'clothes', 'shape', 'hips']) both[k] = !!(man[k] || woman[k]);
   both.handsClear = !!(woman.handsClear && !man.skin);
   return both;
 }
@@ -141,6 +155,91 @@ function segment({ segmenter }, image, faces) {
   for (const f of faces) run(f.x - f.w * 2.5, f.y - f.h, f.w * 6, f.h * 7, f.h);
   for (const f of faces) run(f.x - f.w, f.y - f.h * 0.9, f.w * 3, f.h * 3, f.h * 0.5);
   return maps;
+}
+
+/** Boxes where clothes show the shape of the chest or hips. */
+async function findShapes({ ort, shaper }, image, faces) {
+  const { width: w, height: h } = image, found = [];
+  const look = async (x, y, side, size) => {
+    const c = canvas(size, size), ctx = c.getContext('2d');
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(image, -x * size / side, -y * size / side, w * size / side, h * size / side);
+    const px = ctx.getImageData(0, 0, size, size).data, n = size * size, input = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) input[k * n + i] = px[i * 4 + k] / 255;
+    const out = Object.values(await shaper.run({ [shaper.inputNames[0]]: new ort.Tensor('float32', input, [1, 3, size, size]) }))[0];
+    const count = out.dims[2], at = (row, i) => out.data[row * count + i], f = side / size;
+    for (let i = 0; i < count; i++) for (const [k, part] of Object.entries(SHAPES)) {
+      const score = at(4 + +k, i);
+      if (score < SHAPE_SCORE[part]) continue;
+      const cx = x + at(0, i) * f, cy = y + at(1, i) * f; // many boxes describe the same thing
+      const same = found.find(s => s.part === part && Math.hypot(s.x - cx, s.y - cy) < s.rx * 0.3);
+      if (same && same.score >= score) continue;
+      if (same) found.splice(found.indexOf(same), 1);
+      found.push({ part, score, x: x + at(0, i) * f, y: y + at(1, i) * f, rx: at(2, i) * f * 0.65, ry: at(3, i) * f * 0.65 });
+    }
+  };
+  await look(0, 0, Math.max(w, h), 640);
+  for (const f of faces) {
+    const side = f.h * 7;
+    if (side < Math.max(w, h) * 0.8) await look(f.x + f.w / 2 - side / 2, f.y - f.h * 0.5, side, 320);
+  }
+  return found;
+}
+
+/**
+ * The detector often misses hips. When a woman's top is fitted, the rest of the
+ * outfit usually is too, so her hips are hidden with it.
+ */
+function hipsBelow(seen, faces, poses, owner, w, h) {
+  const found = [];
+  faces.forEach((f, n) => {
+    const chest = seen.filter(s => s.part === 'chest' && s.x >= 0 && s.y >= 0 && s.x < w && s.y < h
+      && owner[(s.y | 0) * w + (s.x | 0)] === n).sort((a, b) => b.score - a.score)[0];
+    if (!chest) return;
+    const fx = f.x + f.w / 2, fy = f.y + f.h / 2;
+    const pose = poses.find(p => Math.hypot(p[0].x - fx, p[0].y - fy) < f.h * 0.6 && p[23].seen > 0.5 && p[24].seen > 0.5);
+    // Without a body outline, the hips are about as far below the chest as the chest is below the face.
+    const x = pose ? (pose[23].x + pose[24].x) / 2 : fx + (chest.x - fx) * 2.1;
+    const y = pose ? (pose[23].y + pose[24].y) / 2 : fy + Math.max(chest.y - fy, f.h) * 2.1;
+    found.push({ part: 'hips', score: chest.score, x, y, rx: f.h * 1.3, ry: f.h * 1.35 });
+  });
+  return found;
+}
+
+/** Hips and thighs where the clothes follow the leg, measured across the thigh. */
+function tightLegs(poses, maps, w, h) {
+  const found = [];
+  const dressed = (x, y) => {
+    x = Math.round(x); y = Math.round(y);
+    return x >= 0 && y >= 0 && x < w && y < h && maps[CLOTHES][y * w + x] > 0.5;
+  };
+  for (const p of poses) for (const [hip, knee] of [[23, 25], [24, 26]]) {
+    if (p[hip].seen < 0.6 || p[knee].seen < 0.6 || p[knee].y > h) continue;
+    const dx = p[knee].x - p[hip].x, dy = p[knee].y - p[hip].y, len = Math.hypot(dx, dy);
+    if (len < 20) continue;
+    const widths = [0.55, 0.65, 0.75, 0.85].map(t => {
+      const x = p[hip].x + dx * t, y = p[hip].y + dy * t;
+      if (!dressed(x, y)) return Infinity;
+      let a = 0, b = 0;
+      while (a < len && dressed(x - dy / len * a, y + dx / len * a)) a++;
+      while (b < len && dressed(x + dy / len * b, y - dx / len * b)) b++;
+      return (a + b) / len;
+    });
+    const width = Math.min(...widths);
+    if (width > TIGHT_LEG) continue;
+    for (let t = -0.15; t <= 0.8; t += 0.12)
+      found.push({ part: 'hips', score: width, x: p[hip].x + dx * t, y: p[hip].y + dy * t, rx: len * 0.38, ry: len * 0.38 });
+  }
+  return found;
+}
+
+function shapePixels(shapes, w, h) {
+  const out = new Uint8Array(w * h);
+  for (const s of shapes)
+    for (let y = Math.max(0, Math.floor(s.y - s.ry)); y <= Math.min(h - 1, s.y + s.ry); y++)
+      for (let x = Math.max(0, Math.floor(s.x - s.rx)); x <= Math.min(w - 1, s.x + s.rx); x++)
+        if (((x - s.x) / s.rx) ** 2 + ((y - s.y) / s.ry) ** 2 <= 1) out[y * w + x] = 1;
+  return out;
 }
 
 /** Which face each pixel belongs to, or -1 when no face is near enough. */

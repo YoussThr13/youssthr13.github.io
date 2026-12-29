@@ -22,7 +22,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6
 .face{display:flex;align-items:center;gap:10px;margin-top:8px}.face canvas{width:46px;height:46px;border-radius:10px;flex:none}.face .seg{flex:1}
 .small{font-size:14px}ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage{min-height:260px}}
-</style><script src="lib/face-api.js"></script></head><body>
+</style><script src="lib/face-api.js"></script><script src="lib/ort.wasm.min.js"></script></head><body>
 <main><header><h1>Blur a real photo</h1><p>Choose a photo and see what the app would hide. It is processed on this device and never uploaded.</p></header>
 <section><div id="stage"><div id="wait" aria-live="polite"><span id="msg">Loading the detectors</span><i><b id="bar"></b></i></div></div>
 <button id="orig" disabled>Hold to compare with the original</button></section>
@@ -33,7 +33,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6
 <fieldset><legend>Level</legend><div class="seg" id="level"></div></fieldset>
 <fieldset id="people" hidden><legend>People found (tap to correct)</legend><div id="faces"></div></fieldset>
 <p class="small" style="margin-top:20px"><b>What this version cannot do yet</b></p>
-<ul><li>Always keep hands clear. A hand touching bare skin or near a face is blurred too.</li><li>Notice tight or see-through clothes. Regular leaves all clothes clear and hides only hair and bare skin.</li><li>Recognise sexual pictures and remove them.</li><li>Tell young children from adults. Everyone is treated as an adult.</li></ul>
+<ul><li>Always keep hands clear. A hand touching bare skin or near a face is blurred too.</li><li>Always notice tight or see-through clothes. Regular hides the chest and hips when it sees their shape, and can miss some.</li><li>Recognise sexual pictures and remove them.</li><li>Tell young children from adults. Everyone is treated as an adult.</li></ul>
 </section></main>
 <script type="module">
 import { createEngine, analyse, render } from './engine.js';
@@ -64,12 +64,12 @@ $('samples').onclick=e=>{const f=e.target.dataset.f;if(f)open('samples/'+f)};
 const o=$('orig'),on=()=>picture&&show(picture.image),off=()=>picture&&result&&show(result.canvas);
 o.onpointerdown=on;o.onpointerup=o.onpointerleave=o.onpointercancel=off;o.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on()}};o.onkeyup=off;o.oncontextmenu=e=>e.preventDefault();
 // Sizes are known in advance, to show real progress.
-const parts={'lib/segmenter.bin':16371837,'lib/pose.bin':5777746},total=Object.values(parts).reduce((a,b)=>a+b);let got=0;
+const parts={'lib/segmenter.bin':16371837,'lib/pose.bin':5777746,'lib/shapes.bin':12150158},total=Object.values(parts).reduce((a,b)=>a+b);let got=0;
 const load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);const rd=r.body.getReader(),out=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length;got+=value.length;say(`Loading the detectors: ${Math.round(got/1e6)} of ${Math.round(total/1e6)} MB`,Math.min(1,got/total))}
  const all=new Uint8Array(n);let at=0;for(const c of out){all.set(c,at);at+=c.length}return all};
-try{const [segmenter,pose]=await Promise.all(Object.keys(parts).map(load));
+try{const [segmenter,pose,shapes]=await Promise.all(Object.keys(parts).map(load));
  const at=f=>new URL(f,document.baseURI).href;
- engine=await createEngine({vision,faceapi,files:{wasmLoader:at('lib/vision_wasm_internal.js'),wasm:at('lib/vision_wasm_internal.wasm'),segmenter,pose,faceModels:at('lib')},onProgress:t=>say(t)});
+ engine=await createEngine({vision,faceapi,ort,files:{shapes,ortWasm:at('lib/'),wasmLoader:at('lib/vision_wasm_internal.js'),wasm:at('lib/vision_wasm_internal.wasm'),segmenter,pose,faceModels:at('lib')},onProgress:t=>say(t)});
  await open('samples/office.jpg');
 }catch(e){console.error(e);show();say('The detectors could not start in this browser. '+e.message)}
 </script></body></html>

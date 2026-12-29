@@ -1,5 +1,5 @@
 #!/bin/sh
-# Downloads the detectors (about 40 MB, not kept in git) into lib/.
+# Downloads the detectors (about 60 MB, not kept in git) into lib/.
 # Then: python3 -m http.server, and open http://localhost:8000
 set -eu
 cd "$(dirname "$0")"
@@ -18,4 +18,11 @@ cp "$tmp"/package/vision_bundle.mjs "$tmp"/package/wasm/vision_wasm_internal.* l
 rm -r "$tmp/package"
 curl -sfL https://registry.npmjs.org/@vladmandic/face-api/-/face-api-1.7.15.tgz | tar xz -C "$tmp"
 cp "$tmp"/package/dist/face-api.js "$tmp"/package/model/ssd_mobilenetv1_model* "$tmp"/package/model/age_gender_model* lib/
+rm -r "$tmp/package"
+curl -sfL https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.20.1.tgz | tar xz -C "$tmp"
+cp "$tmp"/package/dist/ort.wasm.min.js "$tmp"/package/dist/ort-wasm-simd-threaded.mjs "$tmp"/package/dist/ort-wasm-simd-threaded.wasm lib/
+# NudeNet's package says MIT, but the licence file inside is AGPL-3.0.
+# For testing only: settle the licence or train our own before shipping.
+python3 -m pip download -q --no-deps -d "$tmp" nudenet==3.4.2
+python3 -I -c 'import sys,zipfile; open(sys.argv[2],"wb").write(zipfile.ZipFile(sys.argv[1]).read("nudenet/320n.onnx"))' "$tmp"/nudenet-*.whl lib/shapes.bin
 rm -r "$tmp"

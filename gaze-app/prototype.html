@@ -64,7 +64,7 @@ table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;
 <p>Change the settings, then tap the apps on the phone. Hold a blurred picture for 3 seconds to reveal it.</p>
 <div id="ctl"></div>
 <div id="now" aria-live="polite"></div>
-<p class="small">This is a drawn simulation with sample posts. No real detection runs here, and the reaction times are guesses until we test on a real iPhone.</p></div>
+<p class="small">This is a drawn simulation with sample posts. The rules are drafts awaiting review by a scholar. No real detection runs here, and the reaction times are guesses until we test on a real iPhone.</p></div>
 <div class="phone" id="phone"><div class="scr">
 <div class="bar" id="bar"><span id="time">9:41</span><div class="isl"></div><span id="rec"></span></div>
 <div id="view"></div><div id="over"></div>
@@ -88,7 +88,7 @@ const hide=p=>{
   const open=k=>p.wear[k]!=='loose', strict=S.level==='strict';
   if(p.sex!==S.who&&strict)return P.filter(k=>k!=='face');
   if(p.sex==='woman'&&S.who==='man')return P.filter(k=>k!=='face'&&k!=='hands'&&open(k));
-  if(p.sex==='woman'&&S.who==='woman')return strict?P.filter(k=>!['face','hair','hands'].includes(k)&&open(k)):['thighs','torso'].filter(open);
+  if(p.sex==='woman'&&S.who==='woman')return(strict?['thighs','torso']:['thighs']).filter(open);
   return['thighs'].filter(open)};
 const L='loose',T='tight',B='bare';
 const people={
@@ -136,7 +136,7 @@ const post=(f,i,web)=>{const n=f.bad?1:hide(people[f.p]).length;
 const say=()=>{let t;const guard=S.guard&&S.on==='yes';
  if(S.on==='no')t='<b>Without the app.</b> Everything shows normally, as on any iPhone today.';
  else if(S.app==='home')t='<b>Tap an app.</b> Safari shows the precise blur. The social app shows the screen guard. The website shows blocking.';
- else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.`:'<b>Regular in Safari.</b> Only the parts that are not permissible to look at are blurred. The rest of the picture stays clear.';
+ else if(S.app==='safari')t=S.level==='strict'?`<b>Strict in Safari.</b> Only the face of ${S.who==='man'?'a woman':'a man'} stays visible, whatever the clothing.${S.who==='woman'?' For other women, the chest, belly and back are blurred too.':''}`:'<b>Regular in Safari.</b> Only the parts that are not permissible to look at are blurred. The rest of the picture stays clear.';
  else if(S.app==='adult')t='<b>Blocked.</b> Known adult sites never load, in any browser.';
  else if(S.app==='gaze')t='<b>The app itself.</b> Turn the screen guard on here, then go back and open the social app.';
  else t=S.shield?'<b>Covered.</b> iPhone does not let us blur inside another app, so the whole app is covered for a moment.':guard?'<b>The guard is watching.</b> Scroll down. When something must not be seen, the app gets covered.':'<b>The guard is off.</b> Inside other apps nothing can be blurred. Turn the guard on in Gaze first.';

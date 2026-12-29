@@ -1,7 +1,7 @@
-# Gaze app: rules and iPhone design (draft 2)
+# Gaze app: rules and iPhone design (draft 3)
 
 Working title. Status: draft for discussion; no app code exists yet.
-The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.**
+The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.** Sources and scholarly differences: [ISLAMIC-RULINGS.md](ISLAMIC-RULINGS.md).
 
 ## 1. Principles
 
@@ -25,11 +25,12 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 | Man | Woman | Only the parts not permissible to look at: anything bare or in tight clothes except face and hands, hair included | **Only the face is visible**, whatever the clothing |
 | Man | Man | Navel to knee, if bare or skin-tight | Same, counting navel and knee |
 | Woman | Man | Navel to knee, if bare or skin-tight | Only the face is visible (mirrors the rule for men; to confirm) |
-| Woman | Woman | Navel to knee and chest, if bare or skin-tight | Anything bare or tight except face, hair and hands (to confirm) |
+| Woman | Woman | Navel to knee, if bare or skin-tight | Also chest, belly and back, if bare or skin-tight |
 
 - A woman in loose clothing and hijab is **not** blurred at Regular. At Strict, only her face shows.
-- Children: only nudity, underwear and swimwear are blurred.
-- Drawings, anime and game characters: same rules as people (can be turned off, except for nudity).
+- Children who are clearly young: only nudity, underwear and swimwear are blurred. Unsure of age: adult rules.
+- Realistic or AI-made characters: same rules as people. Simple cartoons and anime: nudity and sexual content only at Regular, full rules at Strict.
+- A picture left clear is not a statement that looking is halal: the app cannot judge desire, and must say so.
 
 ### Points where scholars differ (for the reviewer)
 - Whether the navel and the knee themselves are part of a man's awrah, and how the thigh is treated (matters for football and other sport)

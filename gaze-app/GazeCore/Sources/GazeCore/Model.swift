@@ -18,7 +18,7 @@ public enum BodyPart: CaseIterable, Sendable {
 
 public enum Coverage: CaseIterable, Sendable {
     case bare, tight, loose
-    /// The detector could not tell. Treated as not covered.
+    /// The detector could not tell. Treated as bare.
     case unknown
 }
 

@@ -43,6 +43,14 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: [.hair: .bare, .arms: .loose, .hands: .bare])), [.hair])
     }
 
+    func testRegularNeverHidesClothes() {
+        for v in Viewer.allCases { for sex in Person.Sex.allCases { for c in [Coverage.tight, .loose] {
+            XCTAssertEqual(blurred(v, .regular, Person(sex: sex, parts: all(c))), [])
+        } } }
+        let lowNeckline: [BodyPart: Coverage] = [.hair: .bare, .neck: .bare, .chest: .bare, .belly: .tight, .navelToKnee: .tight, .hands: .bare]
+        XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: lowNeckline)), [.hair, .neck, .chest])
+    }
+
     func testManSeesWomanStrictShowsOnlyFace() {
         XCTAssertEqual(blurred(.man, .strict, Person(sex: .woman, parts: all(.loose))), everything)
     }
@@ -61,7 +69,7 @@ final class RulesTests: XCTestCase {
     }
 
     func testWomanSeesWoman() {
-        XCTAssertEqual(blurred(.woman, .regular, Person(sex: .woman, parts: all(.tight))), [.navelToKnee])
+        XCTAssertEqual(blurred(.woman, .regular, Person(sex: .woman, parts: all(.bare))), [.chest, .navelToKnee])
         XCTAssertEqual(blurred(.woman, .regular, Person(sex: .woman, parts: [.chest: .bare])), [.chest])
         XCTAssertEqual(blurred(.woman, .strict, Person(sex: .woman, parts: all(.tight))),
                        [.chest, .belly, .back, .navelToKnee, .navelAndKnees])
@@ -105,7 +113,7 @@ final class RulesTests: XCTestCase {
                         XCTAssertTrue(now.isSuperset(of: other { $0.sex = .man }.union(other { $0.sex = .woman })), info)
                     }
                     if age == .unsure { XCTAssertEqual(now, other { $0.age = .adult }, info) }
-                    if coverage == .unknown { XCTAssertTrue(now.isSuperset(of: other { $0.parts = self.all(.tight) }), info) }
+                    if coverage == .unknown { XCTAssertTrue(now.isSuperset(of: other { $0.parts = self.all(.tight) }.union(other { $0.parts = self.all(.bare) })), info) }
                     if dress == .nude && coverage != .loose { XCTAssertTrue(now.contains(.navelToKnee), info) }
                     XCTAssertEqual(Rules(viewer: v, level: l).decide(p).canReveal, dress != .nude, info)
                 }

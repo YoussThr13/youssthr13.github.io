@@ -1,4 +1,4 @@
-# Gaze app: rules and iPhone design (draft 4)
+# Gaze app: rules and iPhone design (draft 5)
 
 Working title. Status: draft for discussion. The rules in section 2 are implemented and tested in `GazeCore`.
 The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.** Sources and scholarly differences: [ISLAMIC-RULINGS.md](ISLAMIC-RULINGS.md).
@@ -23,12 +23,13 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 
 | User | Shown | Regular (default) | Strict |
 |---|---|---|---|
-| Man | Woman | Only the parts not permissible to look at: anything bare or in tight clothes except face and hands, hair included | **Only the face is visible**, whatever the clothing |
-| Man | Man | Navel to knee, if bare or skin-tight | Same, counting navel and knee |
-| Woman | Man | Navel to knee, if bare or skin-tight | Only the face is visible (mirrors the rule for men; to confirm) |
-| Woman | Woman | Navel to knee, if bare or skin-tight | Also chest, belly and back, if bare or skin-tight |
+| Man | Woman | Only what clothes do not cover, except face and hands: hair, neck, cleavage, arms, legs, any bare skin. **Clothes stay clear** | **Only the face is visible**, whatever the clothing |
+| Man | Man | Navel to knee, if bare | Same, also if skin-tight, and counting navel and knee |
+| Woman | Man | Navel to knee, if bare | Only the face is visible (mirrors the rule for men; to confirm) |
+| Woman | Woman | Navel to knee and chest, if bare | Also chest, belly and back, if bare or skin-tight |
 
-- A woman in loose clothing and hijab is **not** blurred at Regular. At Strict, only her face shows.
+- Tight clothes are not blurred at Regular. See the note in ISLAMIC-RULINGS.md: some scholars object to looking at the shape.
+- A woman in clothing and hijab is **not** blurred at Regular. At Strict, only her face shows.
 - Children who are clearly young: only nudity, underwear and swimwear are blurred. Unsure of age: adult rules.
 - Realistic or AI-made characters: same rules as people. Simple cartoons and anime: nudity and sexual content only at Regular, full rules at Strict.
 - A picture left clear is not a statement that looking is halal: the app cannot judge desire, and must say so.
@@ -104,7 +105,8 @@ Finding people can use Apple's Vision framework. Steps 2 to 4 need a trained Cor
 
 ## 6. Build order
 
-0. **Browser prototype** (`prototype.html`): shows the rules and flow, with no real detection. Done.
+0. **Pixel blur test** (`PixelBlur`): blurs real photos in the browser, using separate hair, face, skin and clothes masks. Working; run `setup.sh` first.
+   **Browser prototype** (`prototype.html`): shows the rules and flow, with no real detection. Done.
    **Rules engine** (`GazeCore`): Swift package shared by the app and its extensions. Done; run `swift test` in that folder.
 1. **Prototype of layer B** on a real iPhone, using a simple detector. Apple's Simulator cannot answer this. Decides whether the app can cover native apps at all.
 2. **Layer C**: adult-site and app blocking, plus onboarding (man or woman, level).

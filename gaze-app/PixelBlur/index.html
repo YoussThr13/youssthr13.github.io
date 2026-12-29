@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pixel blur test</title>
+<meta name="claude:search" content="Photo tester for the Gaze app, which helps Muslims lower their gaze. Choose a photo or a sample, pick who is looking and Regular or Strict, and see hair, skin and clothes blurred while faces stay clear. The photo is processed in the browser and is not uploaded. Turquoise page with one large picture.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@600&display=swap">
+<style>
+:root{--teal:#0b6570;--deep:#074a53;--pale:#d9f0ef;--ink:#0d2a2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--teal);color:#fff;color-scheme:light;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px clamp(24px,4vw,56px);align-items:start}
+header{grid-column:1/-1}h1{font:600 clamp(32px,5vw,46px)/1.1 "Reem Kufi",Figtree,sans-serif;margin:0 0 6px}p{margin:0;max-width:62ch}
+#stage{background:var(--deep);border-radius:18px;min-height:340px;display:grid;place-items:center;position:relative;overflow:hidden}
+#stage canvas{display:block;max-width:100%;max-height:74vh;height:auto}
+#wait{padding:30px;text-align:center;width:100%}#wait i{display:block;height:8px;border-radius:8px;background:#fff3;margin:14px auto 0;max-width:300px;overflow:hidden}#wait i b{display:block;height:100%;width:0;background:#fff}
+button,.file{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 14px}
+button:focus-visible,input:focus-visible+.file{outline:3px solid #ffb3a6;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+.file{display:grid;place-items:center;background:#fff;color:var(--ink)}#pick{position:absolute;opacity:0;width:1px;height:1px}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6px}
+.seg{display:flex;background:var(--deep);border-radius:12px;padding:4px}.seg button{flex:1;background:none;color:#fff;padding:6px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#samples{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#samples button,#orig{background:var(--deep);color:#fff}#orig{width:100%;margin-top:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.face{display:flex;align-items:center;gap:10px;margin-top:8px}.face canvas{width:46px;height:46px;border-radius:10px;flex:none}.face .seg{flex:1}
+.small{font-size:14px}ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage{min-height:260px}}
+</style><script src="lib/face-api.js"></script></head><body>
+<main><header><h1>Blur a real photo</h1><p>Choose a photo and see what the app would hide. It is processed on this device and never uploaded.</p></header>
+<section><div id="stage"><div id="wait" aria-live="polite"><span id="msg">Loading the detectors</span><i><b id="bar"></b></i></div></div>
+<button id="orig" disabled>Hold to compare with the original</button></section>
+<section>
+<input type="file" id="pick" accept="image/*"><label class="file" for="pick">Choose a photo</label>
+<fieldset><legend>Or a sample</legend><div id="samples"></div></fieldset>
+<fieldset><legend>Who is looking</legend><div class="seg" id="viewer"></div></fieldset>
+<fieldset><legend>Level</legend><div class="seg" id="level"></div></fieldset>
+<fieldset id="people" hidden><legend>People found (tap to correct)</legend><div id="faces"></div></fieldset>
+<p class="small" style="margin-top:20px"><b>What this version cannot do yet</b></p>
+<ul><li>Always keep hands clear. A hand touching bare skin or near a face is blurred too.</li><li>Notice tight or see-through clothes. Regular leaves all clothes clear and hides only hair and bare skin.</li><li>Recognise sexual pictures and remove them.</li><li>Tell young children from adults. Everyone is treated as an adult.</li></ul>
+</section></main>
+<script type="module">
+import { createEngine, analyse, render } from './engine.js';
+import * as vision from './lib/vision_bundle.mjs';
+const $=i=>document.getElementById(i), S={viewer:'man',level:'regular',sexOf:[]};
+const samples=[['office.jpg','Man and woman'],['suit.png','Woman in a suit'],['beach.jpg','Man in shorts'],['standing.jpg','Man standing']];
+let engine,picture,result,job=0;
+const say=(t,part)=>{$('msg').textContent=t;$('bar').parentElement.style.display=part==null?'none':'';if(part!=null)$('bar').style.width=part*100+'%'};
+const show=el=>{$('stage').querySelectorAll('canvas').forEach(c=>c.remove());$('wait').style.display=el?'none':'';if(el)$('stage').append(el)};
+const seg=(id,opts)=>{$(id).innerHTML=opts.map(([v,n])=>`<button id="${id}-${v}" data-v="${v}" aria-pressed="${S[id]===v}">${n}</button>`).join('');
+ $(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;S[id]=v;$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));draw()}};
+seg('viewer',[['man','Man'],['woman','Woman']]);seg('level',[['regular','Regular'],['strict','Strict']]);
+$('samples').innerHTML=samples.map(([f,n])=>`<button data-f="${f}">${n}</button>`).join('');
+const draw=()=>{if(!picture)return;result=render(picture,S);result.canvas.setAttribute('role','img');result.canvas.setAttribute('aria-label','Your photo with the blur applied');show(result.canvas)};
+const people=()=>{$('people').hidden=!picture.faces.length;$('faces').innerHTML='';picture.faces.forEach((f,i)=>{
+ const row=document.createElement('div');row.className='face';const c=document.createElement('canvas');c.width=c.height=92;
+ // Drawn from the blurred result, so hair stays hidden here too.
+ row.append(c);const s=document.createElement('div');s.className='seg';
+ for(const [v,n] of [['man','Man'],['woman','Woman'],['unsure','Unsure']]){const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',(S.sexOf[i]??f.sex)===v);b.onclick=()=>{S.sexOf[i]=v;draw();people()};s.append(b)}
+ row.append(s);$('faces').append(row);c.getContext('2d').drawImage(result.canvas,f.x,f.y,f.w,f.h,0,0,92,92)})};
+const pause=()=>new Promise(r=>setTimeout(r,40));
+const open=async src=>{if(!engine)return;const mine=++job;picture=null;$('orig').disabled=true;$('people').hidden=true;show();say('Checking the photo. This takes a few seconds');await pause();
+ try{const im=new Image();im.src=src;await im.decode();const p=await analyse(engine,im);if(mine!==job)return;picture=p;S.sexOf=[];draw();people();$('orig').disabled=false}
+ catch(e){console.error(e);if(mine===job){show();say('This photo could not be opened. Try a JPEG or PNG.')}}
+ finally{if(src.startsWith('blob:'))URL.revokeObjectURL(src)}};
+$('pick').onchange=e=>{const f=e.target.files[0];if(f)open(URL.createObjectURL(f));e.target.value=''};
+$('samples').onclick=e=>{const f=e.target.dataset.f;if(f)open('samples/'+f)};
+const o=$('orig'),on=()=>picture&&show(picture.image),off=()=>picture&&result&&show(result.canvas);
+o.onpointerdown=on;o.onpointerup=o.onpointerleave=o.onpointercancel=off;o.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on()}};o.onkeyup=off;o.oncontextmenu=e=>e.preventDefault();
+// Sizes are known in advance, to show real progress.
+const parts={'lib/segmenter.bin':16371837,'lib/pose.bin':5777746},total=Object.values(parts).reduce((a,b)=>a+b);let got=0;
+const load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);const rd=r.body.getReader(),out=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length;got+=value.length;say(`Loading the detectors: ${Math.round(got/1e6)} of ${Math.round(total/1e6)} MB`,Math.min(1,got/total))}
+ const all=new Uint8Array(n);let at=0;for(const c of out){all.set(c,at);at+=c.length}return all};
+try{const [segmenter,pose]=await Promise.all(Object.keys(parts).map(load));
+ const at=f=>new URL(f,document.baseURI).href;
+ engine=await createEngine({vision,faceapi,files:{wasmLoader:at('lib/vision_wasm_internal.js'),wasm:at('lib/vision_wasm_internal.wasm'),segmenter,pose,faceModels:at('lib')},onProgress:t=>say(t)});
+ await open('samples/office.jpg');
+}catch(e){console.error(e);show();say('The detectors could not start in this browser. '+e.message)}
+</script></body></html>

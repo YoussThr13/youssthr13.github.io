@@ -32,6 +32,8 @@ public struct Rules: Sendable {
 
     private func blurredParts(of person: Person) -> Set<BodyPart> {
         let seen = Set(person.parts.keys)
+        // Regular leaves clothes alone, even tight ones, and hides only what they do not cover.
+        let uncovered = Set(person.parts.filter { $0.value == .bare || $0.value == .unknown }.keys)
         let notLoose = Set(person.parts.filter { $0.value != .loose }.keys)
 
         // For every viewer at every level.
@@ -46,26 +48,26 @@ public struct Rules: Sendable {
         if person.sex != .man && [.bare, .unknown].contains(person.parts[.chest]) { blurred.insert(.chest) }
 
         // Unsure: apply the rules for both, so the stricter one wins.
-        if person.sex != .woman { blurred.formUnion(rulesForMan(seen: seen, notLoose: notLoose)) }
-        if person.sex != .man { blurred.formUnion(rulesForWoman(seen: seen, notLoose: notLoose)) }
+        if person.sex != .woman { blurred.formUnion(rulesForMan(seen: seen, notLoose: notLoose, uncovered: uncovered)) }
+        if person.sex != .man { blurred.formUnion(rulesForWoman(seen: seen, notLoose: notLoose, uncovered: uncovered)) }
         return blurred
     }
 
     private static let `private`: Set<BodyPart> = [.chest, .belly, .back, .navelToKnee, .navelAndKnees]
 
-    private func rulesForMan(seen: Set<BodyPart>, notLoose: Set<BodyPart>) -> Set<BodyPart> {
+    private func rulesForMan(seen: Set<BodyPart>, notLoose: Set<BodyPart>, uncovered: Set<BodyPart>) -> Set<BodyPart> {
         switch (viewer, level) {
-        case (_, .regular): return notLoose.intersection([.navelToKnee])
+        case (_, .regular): return uncovered.intersection([.navelToKnee])
         case (.man, .strict): return notLoose.intersection([.navelToKnee, .navelAndKnees])
         case (.woman, .strict): return seen
         }
     }
 
-    private func rulesForWoman(seen: Set<BodyPart>, notLoose: Set<BodyPart>) -> Set<BodyPart> {
+    private func rulesForWoman(seen: Set<BodyPart>, notLoose: Set<BodyPart>, uncovered: Set<BodyPart>) -> Set<BodyPart> {
         switch (viewer, level) {
-        case (.man, .regular): return notLoose.subtracting([.hands])
+        case (.man, .regular): return uncovered.subtracting([.hands])
         case (.man, .strict): return seen
-        case (.woman, .regular): return notLoose.intersection([.navelToKnee])
+        case (.woman, .regular): return uncovered.intersection([.navelToKnee])
         case (.woman, .strict): return notLoose.intersection(Self.private)
         }
     }

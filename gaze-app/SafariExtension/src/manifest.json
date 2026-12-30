@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Gaze",
+  "description": "Hides what should not be looked at in pictures on websites.",
+  "version": "0.1",
+  "icons": { "128": "icon.png" },
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "page": "background.html", "persistent": false },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "css": ["content.css"], "js": ["content.js"], "run_at": "document_start", "all_frames": true, "match_about_blank": true }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Gaze" },
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" }
+}

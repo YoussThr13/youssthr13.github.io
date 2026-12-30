@@ -12,8 +12,8 @@ final class RulesTests: XCTestCase {
 
     // MARK: Face
 
-    func testFaceIsNotSomethingTheRulesCanBlur() {
-        XCTAssertFalse(BodyPart.allCases.contains { "\($0)".lowercased().contains("face") })
+    func testFaceAndHandsAreNotSomethingTheRulesCanBlur() {
+        XCTAssertFalse(BodyPart.allCases.contains { ["face", "hand", "hands"].contains("\($0)".lowercased()) })
     }
 
     func testFaceStaysClearWhateverIsBlurredAroundIt() {
@@ -35,12 +35,19 @@ final class RulesTests: XCTestCase {
         XCTAssertFalse(mask.isBlurred(x: 45, y: 50))
     }
 
+    func testHandStaysClearOnABlurredArm() {
+        let mask = BlurMask(area: .regions([Region(x: 0, y: 0, width: 100, height: 20)]), faces: [],
+                            hands: [Region(x: 80, y: 0, width: 20, height: 20)])
+        XCTAssertFalse(mask.isBlurred(x: 90, y: 10))
+        XCTAssertTrue(mask.isBlurred(x: 50, y: 10))
+    }
+
     // MARK: Man looking
 
     func testManSeesWomanRegular() {
         XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: all(.loose))), [])
-        XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: all(.bare))), everything.subtracting([.hands]))
-        XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: [.hair: .bare, .arms: .loose, .hands: .bare])), [.hair])
+        XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: all(.bare))), everything)
+        XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: [.hair: .bare, .arms: .loose])), [.hair])
     }
 
     func testRegularHidesClothesOnlyWhereTightOnesShowHerShape() {
@@ -48,11 +55,11 @@ final class RulesTests: XCTestCase {
             let shape: Set<BodyPart> = v == .man && sex != .man && c == .tight ? [.chest, .navelToKnee] : []
             XCTAssertEqual(blurred(v, .regular, Person(sex: sex, parts: all(c))), shape)
         } } }
-        let lowNeckline: [BodyPart: Coverage] = [.hair: .bare, .neck: .bare, .chest: .bare, .belly: .tight, .navelToKnee: .loose, .hands: .bare]
+        let lowNeckline: [BodyPart: Coverage] = [.hair: .bare, .neck: .bare, .chest: .bare, .belly: .tight, .navelToKnee: .loose]
         XCTAssertEqual(blurred(.man, .regular, Person(sex: .woman, parts: lowNeckline)), [.hair, .neck, .chest])
     }
 
-    func testManSeesWomanStrictShowsOnlyFace() {
+    func testManSeesWomanStrictShowsOnlyFaceAndHands() {
         XCTAssertEqual(blurred(.man, .strict, Person(sex: .woman, parts: all(.loose))), everything)
     }
 

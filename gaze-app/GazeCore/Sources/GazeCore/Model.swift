@@ -5,10 +5,10 @@ public enum Level: CaseIterable, Sendable { case regular, strict }
 
 /// Every part the app is able to blur.
 ///
-/// The face is deliberately missing. The app never blurs a face, at any level,
-/// and leaving it out means no rule can ask for it. Do not add it.
+/// The face and the hands are deliberately missing. The app never blurs them, at any
+/// level, and leaving them out means no rule can ask for it. Do not add them.
 public enum BodyPart: CaseIterable, Sendable {
-    case hair, neck, chest, belly, back, arms, hands
+    case hair, neck, chest, belly, back, arms
     /// Between the navel and the knee, not counting either.
     case navelToKnee
     /// The navel and the knees themselves.

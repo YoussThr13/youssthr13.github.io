@@ -1,0 +1,5 @@
+/* A picture is not shown until it has been checked. Nothing is blurred while waiting. */
+html:not([data-gaze-off]) img:not([data-gaze="done"]),
+html:not([data-gaze-off]) input[type="image"],
+html:not([data-gaze-off]):not([data-gaze-videos]) video { opacity: 0 !important; }
+html:not([data-gaze-off]) [data-gaze-back="wait"] { background-image: none !important; }

@@ -1,4 +1,4 @@
-/// What to do with one person. Their face always stays clear.
+/// What to do with one person. Their face and hands always stay clear.
 public struct PersonDecision: Equatable, Sendable {
     public let blurred: Set<BodyPart>
     /// Whether "hold to reveal" may be offered.
@@ -66,7 +66,7 @@ public struct Rules: Sendable {
     private func rulesForWoman(seen: Set<BodyPart>, notLoose: Set<BodyPart>, uncovered: Set<BodyPart>) -> Set<BodyPart> {
         switch (viewer, level) {
         case (.man, .regular):
-            return uncovered.subtracting([.hands]).union(notLoose.intersection([.chest, .navelToKnee]))
+            return uncovered.union(notLoose.intersection([.chest, .navelToKnee]))
         case (.man, .strict): return seen
         case (.woman, .regular): return uncovered.intersection([.navelToKnee])
         case (.woman, .strict): return notLoose.intersection(Self.private)

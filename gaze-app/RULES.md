@@ -1,4 +1,4 @@
-# Gaze app: rules and iPhone design (draft 6)
+# Gaze app: rules and iPhone design (draft 7)
 
 Working title. Status: draft for discussion. The rules in section 2 are implemented and tested in `GazeCore`.
 The religious rules below are product defaults, not a fatwa. **A qualified scholar must review section 2 before launch.** Sources and scholarly differences: [ISLAMIC-RULINGS.md](ISLAMIC-RULINGS.md).
@@ -6,8 +6,8 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 ## 1. Principles
 
 1. **Everything stays on the phone.** Images and screen content are never uploaded, saved or logged.
-2. **Never blur a face.** Not at any level, for any viewer, and there is no setting for it. Faces are cut out of every blur, including one belonging to someone standing next to them.
-3. **When unsure, blur everything else.** Gender unclear: apply both rules, so the stricter wins. Body not outlined: blur the whole picture except faces.
+2. **Never blur a face or a hand.** Not at any level, for any viewer, and there is no setting for it. Arms are blurred, hands are not. Both are cut out of every blur, including one belonging to someone standing next to them.
+3. **When unsure, blur everything else.** Gender unclear: apply both rules, so the stricter wins. Body not outlined: blur the whole picture except faces and hands.
 4. **Check first, then show.** A picture is an empty placeholder until it is judged, so nothing flashes and no face is blurred while waiting.
 5. **Honest claims.** Never tell users "blurs everything on your iPhone"; iOS does not allow it (section 4).
 6. **No shaming.** No counters of "sins", no reports to others unless the user turns on a companion.
@@ -23,13 +23,13 @@ The religious rules below are product defaults, not a fatwa. **A qualified schol
 
 | User | Shown | Regular (default) | Strict |
 |---|---|---|---|
-| Man | Woman | What clothes do not cover, except face and hands: hair, neck, cleavage, arms, legs, any bare skin. Also the **chest and hips in tight clothes**. Other clothes stay clear | **Only the face is visible**, whatever the clothing |
+| Man | Woman | What clothes do not cover, except face and hands: hair, neck, cleavage, arms, legs, any bare skin. Also the **chest and hips in tight clothes**. Other clothes stay clear | **Only the face and hands are visible**, whatever the clothing |
 | Man | Man | Navel to knee, if bare | Same, also if skin-tight, and counting navel and knee |
-| Woman | Man | Navel to knee, if bare | Only the face is visible (mirrors the rule for men; to confirm) |
+| Woman | Man | Navel to knee, if bare | Only the face and hands are visible (mirrors the rule for men; to confirm) |
 | Woman | Woman | Navel to knee and chest, if bare | Also chest, belly and back, if bare or skin-tight |
 
 - Tight clothes at Regular: only a woman's chest and hips are blurred, and only for a man. The detector for this can miss some, so a clear picture is not proof the clothes are loose.
-- A woman in loose clothing and hijab is **not** blurred at Regular. At Strict, only her face shows.
+- A woman in loose clothing and hijab is **not** blurred at Regular. At Strict, only her face and hands show.
 - Children who are clearly young: only nudity, underwear and swimwear are blurred. Unsure of age: adult rules.
 - Realistic or AI-made characters: same rules as people. Simple cartoons and anime: nudity and sexual content only at Regular, full rules at Strict.
 - A picture left clear is not a statement that looking is halal: the app cannot judge desire, and must say so.
@@ -45,7 +45,7 @@ These differences are part of why there are two levels rather than one fixed rul
 
 ## 3. How blur behaves
 
-- Blur the **person or region**, not the whole image, when the detector is confident. Otherwise blur the whole image except faces.
+- Blur the **person or region**, not the whole image, when the detector is confident. Otherwise blur the whole image except faces and hands.
 - Strong pixelation plus blur, so the shape cannot be made out.
 - Video: check frames continuously. Once blurred, stay blurred for about 2 seconds after the last detection, to stop flicker.
 - **Reveal:** hold for 3 seconds, then visible for 10 seconds. Meant for mistakes and for family or medical images. Can be disabled. Never offered for the "always" list.
@@ -106,6 +106,7 @@ Finding people can use Apple's Vision framework. Steps 2 to 4 need a trained Cor
 ## 6. Build order
 
 0. **Pixel blur test** (`PixelBlur`): blurs real photos in the browser, using separate hair, face, skin and clothes masks. Working; run `setup.sh` first. Its tight-clothes detector (NudeNet) has an unclear licence: the package says MIT but contains AGPL-3.0. Settle this or train our own before release.
+   **Safari extension** (`SafariExtension`): checks pictures on websites. Passes its test in Chromium; not yet run in Safari.
    **Browser prototype** (`prototype.html`): shows the rules and flow, with no real detection. Done.
    **Rules engine** (`GazeCore`): Swift package shared by the app and its extensions. Done; run `swift test` in that folder.
 1. **Prototype of layer B** on a real iPhone, using a simple detector. Apple's Simulator cannot answer this. Decides whether the app can cover native apps at all.

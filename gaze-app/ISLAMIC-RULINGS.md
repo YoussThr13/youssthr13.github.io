@@ -17,7 +17,7 @@
 | Non-Muslim women | [Same limits](https://www.islamweb.net/en/fatwa/92514/looking-at-the-sexual-parts-of-non-muslim-women) as for Muslim women | Same | No difference |
 | Man looking at a man | [Navel to knee](https://islamqa.info/en/answers/171584); navel and knee themselves not included | Knee, or both, included | Regular excludes them, Strict includes them |
 | A man's thigh (football shorts) | [Awrah](https://islamqa.info/en/answers/185113), by most scholars | Same. A minority say it is **not** awrah, citing Anas; Bukhari called that chain stronger and the other view safer | Blurred at both levels |
-| Woman looking at a man | [Allowed outside navel to knee](https://www.islamweb.net/en/printfatwa.php?id=89101) without desire or temptation | [Not at all](https://al-islam.org/fr/node/28114), the Shafi'i view preferred by al-Nawawi | Regular blurs navel to knee. Strict shows only the face |
+| Woman looking at a man | [Allowed outside navel to knee](https://www.islamweb.net/en/printfatwa.php?id=89101) without desire or temptation | [Not at all](https://al-islam.org/fr/node/28114), the Shafi'i view preferred by al-Nawawi | Regular blurs navel to knee. Strict shows only the face and hands |
 | Woman looking at a woman | [Navel to knee](https://www.islamweb.net/en/fatwa/92295/uncovering-her-breasts-in-front-of-muslim-women); on this view the chest is not included | Only what usually shows: [hair, neck, lower legs](https://islamqa.info/en/answers/82994). Not belly, breasts, back or thighs | Regular blurs navel to knee if bare. Strict adds chest, belly and back. Bare breasts always blurred, as an app precaution |
 | Photos and video | [Same as real life](https://en.tohed.com/ruling-on-men-watching-actresses-on-television/), or forbidden when awrah shows ([Deoband](https://islamqa.org/hanafi/darulifta-deoband/110711/is-it-permissible-to-watch-photos-in-newspaper-or-internet/)) | Same. Ibn Uthaymeen is reported as [lighter on images](https://www.islamweb.net/en/printfatwa.php?id=84981) that do not reveal her charms | Images follow the real-life rules |
 | Cartoons and drawings | Scholars differ. Some hold they are [not like real images](https://islamweb.net/en/fatwa/447355/looking-at-drawn-images), or allow them [without desire](https://seekersguidance.org/answers/shafii-fiqh/is-it-permissible-for-me-to-watch-anime/) | [Digital images of awrah are haram](https://daruliftabirmingham.co.uk/home/?p=37524); realism matters | Realistic or AI-made: same as people. Simple cartoons: nudity and sexual content at Regular, full rules at Strict |
@@ -32,8 +32,8 @@ Looking for a real need, such as [a marriage proposal](https://islamqa.info/en/a
 - **Intention**, or whether there is a need.
 
 ## Two things to know about Strict
-1. Scholars with the strictest view for men include the **face**. "Only the face visible" is therefore a precaution between the two views, not the strictest opinion.
-2. No source was found that allows the face but not the hands. Blurring hands is an extra precaution, so the app should not present it as a ruling.
+1. Scholars with the strictest view for men include the **face**. "Only the face and hands visible" is therefore a precaution between the two views, not the strictest opinion.
+2. **Decided: hands are never blurred**, like the face. This matches the common view that the face and hands are the exception.
 
 ## Questions to send to a scholar
 1. Are these two levels acceptable, and is it acceptable that the app never blurs a face, given the stricter view?

@@ -21,8 +21,8 @@ public struct Region: Equatable, Sendable {
     }
 }
 
-/// Where the blur is drawn. Faces are cut out last, so blur from the same person,
-/// or from someone standing next to them, never covers a face.
+/// Where the blur is drawn. Faces and hands are cut out last, so blur from the same
+/// person, or from someone standing next to them, never covers them.
 public struct BlurMask: Sendable {
     public enum Area: Sendable {
         case regions([Region])
@@ -32,14 +32,16 @@ public struct BlurMask: Sendable {
 
     public let area: Area
     public let faces: [Region]
+    public let hands: [Region]
 
-    public init(area: Area, faces: [Region]) {
+    public init(area: Area, faces: [Region], hands: [Region] = []) {
         self.area = area
         self.faces = faces
+        self.hands = hands
     }
 
     public func isBlurred(x: Double, y: Double) -> Bool {
-        if faces.contains(where: { $0.ovalContains(x, y) }) { return false }
+        if (faces + hands).contains(where: { $0.ovalContains(x, y) }) { return false }
         switch area {
         case .wholePicture: return true
         case .regions(let regions): return regions.contains { $0.contains(x, y) }

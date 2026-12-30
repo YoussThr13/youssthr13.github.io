@@ -33,7 +33,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0 0 6
 <fieldset><legend>Level</legend><div class="seg" id="level"></div></fieldset>
 <fieldset id="people" hidden><legend>People found (tap to correct)</legend><div id="faces"></div></fieldset>
 <p class="small" style="margin-top:20px"><b>What this version cannot do yet</b></p>
-<ul><li>Always keep hands clear. A hand touching bare skin or near a face is blurred too.</li><li>Always notice tight or see-through clothes. Regular hides the chest and hips when it sees their shape, and can miss some.</li><li>Recognise sexual pictures and remove them.</li><li>Tell young children from adults. Everyone is treated as an adult.</li></ul>
+<ul><li>Always find every hand. Hands should stay clear, but a small or half-hidden one can be missed.</li><li>Always notice tight or see-through clothes. Regular hides the chest and hips when it sees their shape, and can miss some.</li><li>Recognise sexual pictures and remove them.</li><li>Tell young children from adults. Everyone is treated as an adult.</li></ul>
 </section></main>
 <script type="module">
 import { createEngine, analyse, render } from './engine.js';
@@ -48,28 +48,31 @@ const seg=(id,opts)=>{$(id).innerHTML=opts.map(([v,n])=>`<button id="${id}-${v}"
 seg('viewer',[['man','Man'],['woman','Woman']]);seg('level',[['regular','Regular'],['strict','Strict']]);
 $('samples').innerHTML=samples.map(([f,n])=>`<button data-f="${f}">${n}</button>`).join('');
 const draw=()=>{if(!picture)return;result=render(picture,S);result.canvas.setAttribute('role','img');result.canvas.setAttribute('aria-label','Your photo with the blur applied');show(result.canvas)};
-const people=()=>{$('people').hidden=!picture.faces.length;$('faces').innerHTML='';picture.faces.forEach((f,i)=>{
+const people=()=>{$('people').hidden=!picture.faces.length;$('faces').innerHTML='';const z=picture.sw/picture.w;picture.faces.forEach((f,i)=>{
  const row=document.createElement('div');row.className='face';const c=document.createElement('canvas');c.width=c.height=92;
  // Drawn from the blurred result, so hair stays hidden here too.
  row.append(c);const s=document.createElement('div');s.className='seg';
  for(const [v,n] of [['man','Man'],['woman','Woman'],['unsure','Unsure']]){const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',(S.sexOf[i]??f.sex)===v);b.onclick=()=>{S.sexOf[i]=v;draw();people()};s.append(b)}
- row.append(s);$('faces').append(row);c.getContext('2d').drawImage(result.canvas,f.x,f.y,f.w,f.h,0,0,92,92)})};
+ row.append(s);$('faces').append(row);c.getContext('2d').drawImage(result.canvas,f.x*z,f.y*z,f.w*z,f.h*z,0,0,92,92)})};
 const pause=()=>new Promise(r=>setTimeout(r,40));
 const open=async src=>{if(!engine)return;const mine=++job;picture=null;$('orig').disabled=true;$('people').hidden=true;show();say('Checking the photo. This takes a few seconds');await pause();
- try{const im=new Image();im.src=src;await im.decode();const p=await analyse(engine,im);if(mine!==job)return;picture=p;S.sexOf=[];draw();people();$('orig').disabled=false}
+ try{const im=new Image();im.src=src;await im.decode();
+  // Phone photos are far larger than the screen.
+  const r=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const p=await analyse(engine,c);if(mine!==job)return;picture=p;S.sexOf=[];draw();people();$('orig').disabled=false}
  catch(e){console.error(e);if(mine===job){show();say('This photo could not be opened. Try a JPEG or PNG.')}}
  finally{if(src.startsWith('blob:'))URL.revokeObjectURL(src)}};
 $('pick').onchange=e=>{const f=e.target.files[0];if(f)open(URL.createObjectURL(f));e.target.value=''};
 $('samples').onclick=e=>{const f=e.target.dataset.f;if(f)open('samples/'+f)};
-const o=$('orig'),on=()=>picture&&show(picture.image),off=()=>picture&&result&&show(result.canvas);
+const o=$('orig'),on=()=>picture&&show(picture.source),off=()=>picture&&result&&show(result.canvas);
 o.onpointerdown=on;o.onpointerup=o.onpointerleave=o.onpointercancel=off;o.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on()}};o.onkeyup=off;o.oncontextmenu=e=>e.preventDefault();
 // Sizes are known in advance, to show real progress.
-const parts={'lib/segmenter.bin':16371837,'lib/pose.bin':5777746,'lib/shapes.bin':12150158},total=Object.values(parts).reduce((a,b)=>a+b);let got=0;
+const parts={'lib/segmenter.bin':16371837,'lib/pose.bin':5777746,'lib/shapes.bin':12150158,'lib/hands.bin':7819105},total=Object.values(parts).reduce((a,b)=>a+b);let got=0;
 const load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);const rd=r.body.getReader(),out=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length;got+=value.length;say(`Loading the detectors: ${Math.round(got/1e6)} of ${Math.round(total/1e6)} MB`,Math.min(1,got/total))}
  const all=new Uint8Array(n);let at=0;for(const c of out){all.set(c,at);at+=c.length}return all};
-try{const [segmenter,pose,shapes]=await Promise.all(Object.keys(parts).map(load));
+try{const [segmenter,pose,shapes,hands]=await Promise.all(Object.keys(parts).map(load));
  const at=f=>new URL(f,document.baseURI).href;
- engine=await createEngine({vision,faceapi,ort,files:{shapes,ortWasm:at('lib/'),wasmLoader:at('lib/vision_wasm_internal.js'),wasm:at('lib/vision_wasm_internal.wasm'),segmenter,pose,faceModels:at('lib')},onProgress:t=>say(t)});
+ engine=await createEngine({vision,faceapi,ort,files:{shapes,hands,ortWasm:at('lib/'),wasmLoader:at('lib/vision_wasm_internal.js'),wasm:at('lib/vision_wasm_internal.wasm'),segmenter,pose,faceModels:at('lib')},onProgress:t=>say(t)});
  await open('samples/office.jpg');
 }catch(e){console.error(e);show();say('The detectors could not start in this browser. '+e.message)}
 </script></body></html>
